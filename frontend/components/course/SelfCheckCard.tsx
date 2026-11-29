@@ -103,11 +103,13 @@ export function SelfCheckCard({
         {/* Question: Font sans-serif tự nhiên, đậm, căn giữa đồng bộ với layout thẻ sơ đồ */}
         <Text style={styles.questionText}>{selfCheck.question}</Text>
 
-        {/* Hint: Phong cách tối giản như takeaway trong LessonFigure, không dùng hộp xám cồng kềnh */}
+        {/* Hint: Căn giữa tự nhiên, emoji bóng đèn đi liền với dòng gợi ý */}
         {selfCheck.hint ? (
           <View style={styles.hintRow}>
-            <Text style={styles.hintIcon}>💡</Text>
-            <Text style={styles.hintText}>{selfCheck.hint}</Text>
+            <Text style={styles.hintText}>
+              <Text style={styles.hintIcon}>💡 </Text>
+              {selfCheck.hint}
+            </Text>
           </View>
         ) : null}
 
@@ -240,26 +242,22 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingHorizontal: 4,
   },
-  // Gợi ý nhẹ nhàng: Không dùng nền xám nặng nề
+  // Gợi ý nhẹ nhàng: Căn giữa tự nhiên, không đẩy lệch icon
   hintRow: {
-    flexDirection: "row",
+    paddingHorizontal: 16,
+    marginTop: -2,
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    marginTop: -4,
   },
   hintIcon: {
-    fontSize: 13,
-    color: "#8E806D",
+    fontSize: 13.5,
   },
   hintText: {
     fontSize: 13.5,
-    lineHeight: 20,
+    lineHeight: 21,
     color: "#6D5F4D",
     fontStyle: "italic",
     textAlign: "center",
-    flex: 1,
   },
   // Nút 3D Tactile mở đáp án viền mực
   revealWrap: {
