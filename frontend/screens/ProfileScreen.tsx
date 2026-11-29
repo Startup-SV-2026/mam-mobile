@@ -151,7 +151,7 @@ export function ProfileScreen({
           icon="headphones"
           onPress={onOpenPodcast}
         >
-          PODCAST · NGHE BÀI GIẢNG
+          PODCAST BÀI HỌC
         </TactileButton>
 
         <TactileButton
@@ -177,7 +177,7 @@ export function ProfileScreen({
       <View style={styles.dataCard}>
         <Text style={styles.dataTitle}>Dữ liệu học tập</Text>
         <Text style={styles.dataDesc}>
-          Tiến độ bài học, ghi chú và thẻ đã lưu đang được bảo toàn trên thiết bị này.
+          Tiến độ học tập, ghi chú và thẻ lưu được lưu giữ an toàn trên thiết bị này.
         </Text>
       </View>
 
@@ -186,7 +186,7 @@ export function ProfileScreen({
         onPress={onRequestReset}
         style={styles.resetBtn}
       >
-        <Text style={styles.resetText}>Xóa dữ liệu dùng thử</Text>
+        <Text style={styles.resetText}>Đặt lại dữ liệu học tập</Text>
       </Pressable>
 
       <Text style={styles.versionText}>MẦM · 0.3</Text>
