@@ -11,6 +11,7 @@ import {
 import type { Course } from "../../types/course";
 import { ui, theme as t, Action, IconButton, TactileButton, monoFont } from "./ui";
 import { Icon } from "./Icon";
+import { triggerHaptic, playSound } from "../../lib/feedback";
 
 interface LessonActionModalProps {
   visible: boolean;
@@ -74,19 +75,49 @@ export function LessonActionModal({
           </TactileButton>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={onTutor}
-          style={styles.tutorRow}
-        >
-          <View style={styles.tutorIconCircle}>
-            <Icon name="chat" size={17} color={t.primary} />
-          </View>
-          <Text style={[ui.body, { flex: 1, color: t.ink, fontWeight: "600", marginLeft: 10 }]}>
-            Hỏi gia sư Mầm về bài này
-          </Text>
-          <Text style={{ fontFamily: monoFont, color: t.muted, fontSize: 16 }}>↗</Text>
-        </Pressable>
+        <View style={{ position: "relative", height: 56, marginTop: 4 }}>
+          <View
+            style={[
+              styles.tutorRow,
+              {
+                position: "absolute",
+                top: 3.5,
+                left: 0,
+                right: 0,
+                height: 52,
+                backgroundColor: "#D0C7B8",
+                borderColor: "#C2B8A6",
+              },
+            ]}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Hỏi gia sư Mầm về bài này"
+            onPress={() => {
+              triggerHaptic("light");
+              playSound("tap");
+              onTutor();
+            }}
+            style={({ pressed }) => [
+              styles.tutorRow,
+              {
+                position: "absolute",
+                top: pressed ? 3.5 : 0,
+                left: 0,
+                right: 0,
+                height: 52,
+              },
+            ]}
+          >
+            <View style={styles.tutorIconCircle}>
+              <Icon name="chat" size={17} color={t.primary} />
+            </View>
+            <Text style={[ui.body, { flex: 1, color: t.ink, fontWeight: "600", marginLeft: 10 }]}>
+              Hỏi gia sư Mầm về bài này
+            </Text>
+            <Text style={{ fontFamily: monoFont, color: t.muted, fontSize: 16 }}>↗</Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
