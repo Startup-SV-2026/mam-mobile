@@ -159,8 +159,8 @@ export function QuizContent({
     <View style={{ paddingTop: 8, paddingBottom: 16 }}>
       <View style={{ alignItems: "center", marginBottom: 12 }}>
         <View style={styles.quizTag}>
-          <Icon name="review" size={13} color={t.accent} />
-          <Text style={styles.quizTagText}>Câu hỏi ôn tập · 1 phút</Text>
+          <Icon name="review" size={13} color="#27843D" />
+          <Text style={styles.quizTagText}>CÂU HỎI ÔN TẬP · 1 PHÚT</Text>
         </View>
       </View>
 
@@ -168,7 +168,7 @@ export function QuizContent({
         {activeLesson.quiz.question}
       </Text>
 
-      <View style={{ gap: 11, marginTop: 22 }}>
+      <View style={{ gap: 12, marginTop: 20 }}>
         {activeLesson.quiz.choices.map((choice, i) => {
           const isSelected = answer === i;
           return (
@@ -182,41 +182,55 @@ export function QuizContent({
                 playSound("tap");
                 onSelectAnswer(i);
               }}
-              style={({ pressed }) => [
-                styles.option,
-                isSelected && styles.optionSelected,
-                pressed && { transform: [{ translateY: 3 }], borderBottomWidth: 1.5 },
-              ]}
+              style={styles.quizOptionWrap}
             >
-              <View
-                style={[
-                  styles.optionLetterBadge,
-                  isSelected && styles.optionLetterBadgeSelected,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.optionLetterText,
-                    isSelected && styles.optionLetterTextSelected,
-                  ]}
-                >
-                  {String.fromCharCode(65 + i)}
-                </Text>
-              </View>
+              {({ pressed }) => (
+                <>
+                  <View
+                    style={[
+                      styles.quizOptionRim,
+                      isSelected && styles.quizOptionRimSelected,
+                    ]}
+                  />
+                  <View
+                    style={[
+                      styles.quizOptionFace,
+                      isSelected && styles.quizOptionFaceSelected,
+                      { top: pressed && !(checked && isCorrect) ? 3.5 : 0 },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.optionLetterBadge,
+                        isSelected && styles.optionLetterBadgeSelected,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.optionLetterText,
+                          isSelected && styles.optionLetterTextSelected,
+                        ]}
+                      >
+                        {String.fromCharCode(65 + i)}
+                      </Text>
+                    </View>
 
-              <Text
-                style={[
-                  styles.optionChoiceText,
-                  isSelected && { color: "#16381E", fontWeight: "600" },
-                ]}
-              >
-                {choice}
-              </Text>
+                    <Text
+                      style={[
+                        styles.optionChoiceText,
+                        isSelected && { color: "#164B22", fontWeight: "600" },
+                      ]}
+                    >
+                      {choice}
+                    </Text>
 
-              {isSelected && (
-                <View style={styles.optionCheck}>
-                  <Icon name="check" size={16} color="#FFFFFF" />
-                </View>
+                    {isSelected && (
+                      <View style={styles.optionCheck}>
+                        <Icon name="check" size={13} color="#FFFFFF" />
+                      </View>
+                    )}
+                  </View>
+                </>
               )}
             </Pressable>
           );
@@ -228,22 +242,25 @@ export function QuizContent({
           style={[
             styles.quizFeedbackCard,
             {
-              backgroundColor: isCorrect ? "#F0F9F1" : "#FDF2F0",
-              borderColor: isCorrect ? "#B6E5BD" : "#F7C7C2",
+              backgroundColor: isCorrect ? "#E6EDCF" : "#FCE1DA",
+              borderColor: "#231B15",
             },
           ]}
         >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Text style={{ fontSize: 16 }}>{isCorrect ? "🌿" : "💭"}</Text>
-            <Text
-              style={{
-                fontSize: 15,
-                fontWeight: "700",
-                color: isCorrect ? "#1F6330" : "#A83824",
-              }}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View
+              style={[
+                styles.feedbackPill,
+                {
+                  backgroundColor: isCorrect ? "#869E45" : "#F0735E",
+                  borderColor: "#231B15",
+                },
+              ]}
             >
-              {isCorrect ? "Chính xác tuyệt đối!" : "Góc nhìn cần lưu ý"}
-            </Text>
+              <Text style={styles.feedbackPillText}>
+                {isCorrect ? "✓ Chính xác tuyệt đối!" : "! Cùng lưu ý nhé"}
+              </Text>
+            </View>
           </View>
           <Text style={styles.quizFeedbackWhy}>
             {activeLesson.quiz.why}
@@ -278,73 +295,98 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
     paddingHorizontal: 4,
   },
-  option: {
+  quizOptionWrap: {
+    position: "relative",
+    width: "100%",
+    minHeight: 58,
+  },
+  quizOptionRim: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 4,
+    bottom: 0,
+    backgroundColor: "#C5BBAE",
+    borderRadius: 16,
+  },
+  quizOptionRimSelected: {
+    backgroundColor: "#164B22",
+  },
+  quizOptionFace: {
+    position: "relative",
     flexDirection: "row",
     gap: 12,
     alignItems: "center",
-    paddingVertical: 14,
+    paddingVertical: 13,
     paddingHorizontal: 16,
     borderWidth: 1.5,
-    borderBottomWidth: 3.5,
-    borderColor: "#E6DFD4",
-    borderRadius: 18,
+    borderColor: "#DDD5C6",
+    borderRadius: 16,
     backgroundColor: "#FFFFFF",
-    minHeight: 64,
-    shadowColor: t.shadow,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 1,
+    minHeight: 56,
   },
-  optionSelected: {
-    borderColor: t.accent,
-    borderBottomColor: "#1C6B30",
-    backgroundColor: "#F2F9F3",
+  quizOptionFaceSelected: {
+    borderColor: "#27843D",
+    borderWidth: 1.8,
+    backgroundColor: "#F2F8F4",
   },
   optionLetterBadge: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#F0ECE3",
+    backgroundColor: "rgba(35, 27, 21, 0.06)",
     alignItems: "center",
     justifyContent: "center",
   },
   optionLetterBadgeSelected: {
-    backgroundColor: t.accent,
+    backgroundColor: "#27843D",
   },
   optionLetterText: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#787268",
+    color: "#6D6459",
   },
   optionLetterTextSelected: {
     color: "#FFFFFF",
   },
   optionChoiceText: {
     flex: 1,
-    fontSize: 16,
-    lineHeight: 23,
+    fontSize: 15.5,
+    lineHeight: 22,
     color: t.ink,
+    fontWeight: "500",
   },
   optionCheck: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: t.accent,
+    backgroundColor: "#27843D",
     alignItems: "center",
     justifyContent: "center",
   },
   quizFeedbackCard: {
     marginTop: 20,
     padding: 16,
-    borderRadius: 18,
+    borderRadius: 16,
+    borderWidth: 1.8,
+    gap: 8,
+  },
+  feedbackPill: {
+    borderRadius: 999,
     borderWidth: 1.5,
-    gap: 6,
+    paddingHorizontal: 11,
+    paddingVertical: 3.5,
+  },
+  feedbackPillText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#231B15",
   },
   quizFeedbackWhy: {
     fontSize: 14.5,
     lineHeight: 22,
-    color: t.ink,
+    color: "#231B15",
+    fontWeight: "500",
   },
   copilotCard: {
     marginTop: 10,
