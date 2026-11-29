@@ -147,14 +147,12 @@ export function LessonIllustration({
         <View style={{ alignItems: "center", gap: 3 }}>
           <Text
             style={{
-              fontSize: 11,
-              fontWeight: "700",
+              fontSize: 12.5,
+              fontWeight: "600",
               color: t.accent,
-              letterSpacing: 1,
-              textTransform: "uppercase",
             }}
           >
-            🎨 ĐANG VẼ TRANH MINH HỌA
+            🎨 Đang vẽ tranh minh họa...
           </Text>
           <Text
             style={{
@@ -208,16 +206,14 @@ export function LessonIllustration({
           <MamMascot size={26} mood={isPaused ? "idle" : "thinking"} />
           <Text
             style={{
-              fontSize: 11,
-              fontWeight: "700",
+              fontSize: 12.5,
+              fontWeight: "600",
               color: t.accent,
-              letterSpacing: 0.8,
-              textTransform: "uppercase",
             }}
           >
             {pending
-              ? "🎨 ĐANG VẼ TRANH MINH HỌA"
-              : "🌱 GÓC NHÌN MINH HỌA"}
+              ? "🎨 Đang vẽ tranh minh họa..."
+              : "🌱 Góc nhìn minh họa"}
           </Text>
         </View>
 

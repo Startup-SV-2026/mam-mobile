@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import { triggerHaptic, playSound } from "../../lib/feedback";
-import { theme as t } from "../ui/ui";
+import { theme } from "../../styles/theme";
+import { monoFont } from "../ui/TactileButton";
 
 export type SelfCheckVariant = "flip" | "contrast" | "poll";
 
-interface SelfCheckCardProps {
+export interface SelfCheckCardProps {
   selfCheck?: {
     question: string;
     hint: string;
@@ -16,7 +18,136 @@ interface SelfCheckCardProps {
   variant?: SelfCheckVariant;
 }
 
-const INK = "#231B15";
+interface ThemeConfig {
+  name: string;
+  badgeLabel: string;
+  cardBg: string;
+  cardBorder: string;
+  accent: string;
+  badgeBg: string;
+  buttonBorder: string;
+  buttonText: string;
+  buttonActionText: string;
+  answerBg: string;
+  answerBorder: string;
+  answerLabel: string;
+  answerLabelColor: string;
+  mistakeBg: string;
+  mistakeBorder: string;
+  mistakeLabel: string;
+  mistakeLabelColor: string;
+  iconType: "sprout" | "balance" | "spark";
+}
+
+const THEMES: ThemeConfig[] = [
+  // 0: Mầm Botanical Green - Tươi mát, chiêm nghiệm tự nhiên (Trang 0, 3, 6...)
+  {
+    name: "botanical",
+    badgeLabel: "GÓC SUY NGẪM",
+    cardBg: "#F5FAF7",
+    cardBorder: "#DCEEE2",
+    accent: "#27843D",
+    badgeBg: "rgba(39, 132, 61, 0.08)",
+    buttonBorder: "rgba(39, 132, 61, 0.3)",
+    buttonText: "#216E33",
+    buttonActionText: "Xem góc nhìn & lời giải",
+    answerBg: "#FFFFFF",
+    answerBorder: "#D2E8DA",
+    answerLabel: "LỜI GIẢI",
+    answerLabelColor: "#216E33",
+    mistakeBg: "#FDF8F5",
+    mistakeBorder: "#F4DED8",
+    mistakeLabel: "ĐIỂM DỄ NHẦM LẪN",
+    mistakeLabelColor: "#A33924",
+    iconType: "sprout",
+  },
+  // 1: Warm Terracotta - Trầm ấm, đối chiếu tư duy & phá vỡ lối mòn (Trang 1, 4, 7...)
+  {
+    name: "terracotta",
+    badgeLabel: "ĐỔI GÓC NHÌN",
+    cardBg: "#FAF5F2",
+    cardBorder: "#EEDCD7",
+    accent: "#A33924",
+    badgeBg: "rgba(163, 57, 36, 0.08)",
+    buttonBorder: "rgba(163, 57, 36, 0.3)",
+    buttonText: "#8E2F1C",
+    buttonActionText: "Khám phá chiều sâu vấn đề",
+    answerBg: "#FFFFFF",
+    answerBorder: "#F2D8D2",
+    answerLabel: "GÓC NHÌN MỞ KHÓA",
+    answerLabelColor: "#8E2F1C",
+    mistakeBg: "#FFF8F6",
+    mistakeBorder: "#F7DBD4",
+    mistakeLabel: "LỐI MÒN QUEN THUỘC",
+    mistakeLabelColor: "#A33924",
+    iconType: "balance",
+  },
+  // 2: Nordic Slate Blue - Trầm tĩnh, tự vấn & đúc kết bản thân (Trang 2, 5, 8...)
+  {
+    name: "slate",
+    badgeLabel: "TỰ VẤN BẢN THÂN",
+    cardBg: "#F1F5F9",
+    cardBorder: "#D2E0EB",
+    accent: "#2A5C82",
+    badgeBg: "rgba(42, 92, 130, 0.08)",
+    buttonBorder: "rgba(42, 92, 130, 0.3)",
+    buttonText: "#224A6A",
+    buttonActionText: "Mở khóa đúc kết bài học",
+    answerBg: "#FFFFFF",
+    answerBorder: "#C8DBE8",
+    answerLabel: "ĐÚC KẾT BÀN GIAO",
+    answerLabelColor: "#224A6A",
+    mistakeBg: "#FDF7F5",
+    mistakeBorder: "#F2DDD6",
+    mistakeLabel: "CẠM BẪY CẦN TRÁNH",
+    mistakeLabelColor: "#A33924",
+    iconType: "spark",
+  },
+];
+
+function ThemeIcon({ type, color }: { type: ThemeConfig["iconType"]; color: string }) {
+  if (type === "sprout") {
+    return (
+      <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+        <Path
+          d="M12 22v-9m0 0a6 6 0 0 1 6-6h3a6 6 0 0 1-6 6h-3zm0 0a6 6 0 0 0-6-6H3a6 6 0 0 0 6 6h3z"
+          stroke={color}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+    );
+  }
+  if (type === "balance") {
+    return (
+      <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+        <Path
+          d="M9 17A6 6 0 1 0 9 5a6 6 0 0 0 0 12z"
+          stroke={color}
+          strokeWidth={1.8}
+        />
+        <Path
+          d="M15 19a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"
+          stroke={color}
+          strokeWidth={1.8}
+          strokeDasharray="2.5 2"
+        />
+      </Svg>
+    );
+  }
+  return (
+    <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
 
 export function SelfCheckCard({
   selfCheck,
@@ -24,689 +155,275 @@ export function SelfCheckCard({
   pageIndex = 0,
   variant: forcedVariant,
 }: SelfCheckCardProps) {
-  // Mỗi trang hiển thị đúng 1 variant duy nhất luân phiên theo trang:
-  // Trang 1 -> Flip Card, Trang 2 -> Contrast Card, Trang 3 -> Poll Card
-  const variant: SelfCheckVariant =
-    forcedVariant ??
-    (pageIndex % 3 === 1 ? "contrast" : pageIndex % 3 === 2 ? "poll" : "flip");
-
-  const [flipped, setFlipped] = useState(false);
-  const [pollSelected, setPollSelected] = useState<"A" | "B" | null>(null);
-  const [activeContrast, setActiveContrast] = useState<"mistake" | "breakthrough" | null>("breakthrough");
+  const [revealed, setRevealed] = useState(false);
 
   if (!selfCheck?.question) return null;
 
+  // Luân chuyển 3 phong cách theo trang để phá bỏ sự đơn điệu 1 màu
+  const themeIndex =
+    typeof forcedVariant === "string"
+      ? forcedVariant === "contrast"
+        ? 1
+        : forcedVariant === "poll"
+          ? 2
+          : 0
+      : Math.abs(pageIndex) % 3;
+
+  const cfg = THEMES[themeIndex];
+
   return (
     <View style={styles.cardContainer}>
-      {/* ============================================================ */}
-      {/* Variant 1: Thẻ Lật Thử Thách (Flip Mode)                     */}
-      {/* ============================================================ */}
-      {variant === "flip" && (
-        <View style={styles.flipCard}>
-          <View style={styles.cardHeader}>
-            <View style={styles.badgeFlip}>
-              <Text style={styles.badgeIcon}>🃏</Text>
-              <Text style={styles.badgeTextFlip}>
-                {flipped ? "LỜI GIẢI & GÓC NHÌN MỚI" : "TỰ THỬ THÁCH BẢN THÂN"}
-              </Text>
-            </View>
-            <Text style={styles.tagLabel}>Dành 10 giây suy ngẫm</Text>
+      <View
+        style={[
+          styles.card,
+          {
+            backgroundColor: cfg.cardBg,
+            borderColor: cfg.cardBorder,
+          },
+        ]}
+      >
+        {/* Subtle, quiet header tag */}
+        <View style={styles.badgeRow}>
+          <View style={[styles.badge, { backgroundColor: cfg.badgeBg }]}>
+            <ThemeIcon type={cfg.iconType} color={cfg.accent} />
+            <Text style={[styles.badgeText, { color: cfg.accent }]}>
+              {cfg.badgeLabel}
+            </Text>
           </View>
-
-          {!flipped ? (
-            <View style={{ gap: 12 }}>
-              <Text style={styles.questionText}>{selfCheck.question}</Text>
-
-              {selfCheck.hint ? (
-                <View style={styles.hintBox}>
-                  <Text style={styles.hintEmoji}>💡</Text>
-                  <Text style={styles.hintContent}>
-                    <Text style={{ fontWeight: "700" }}>Gợi ý nhỏ: </Text>
-                    {selfCheck.hint}
-                  </Text>
-                </View>
-              ) : null}
-
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  triggerHaptic("medium");
-                  playSound("flip");
-                  setFlipped(true);
-                }}
-                style={styles.flipActionBtn}
-              >
-                <Text style={styles.flipActionText}>
-                  Lật thẻ xem câu trả lời & góc nhìn mới ↺
-                </Text>
-              </Pressable>
-            </View>
-          ) : (
-            <View style={{ gap: 12 }}>
-              <Text style={styles.quoteQuestion}>“{selfCheck.question}”</Text>
-
-              <View style={styles.answerCard}>
-                <View style={styles.boxTitleRow}>
-                  <Text style={styles.answerIcon}>🎯</Text>
-                  <Text style={styles.answerTitle}>BẢN CHẤT VẤN ĐỀ LÀ GÌ?</Text>
-                </View>
-                <Text style={styles.boxBodyText}>{selfCheck.answer}</Text>
-              </View>
-
-              {commonMistake ? (
-                <View style={styles.mistakeCard}>
-                  <View style={styles.boxTitleRow}>
-                    <Text style={styles.mistakeIcon}>⚠️</Text>
-                    <Text style={styles.mistakeTitle}>
-                      SAI LẦM PHỔ BIẾN NHIỀU NGƯỜI HAY MẮC
-                    </Text>
-                  </View>
-                  <Text style={styles.boxBodyText}>{commonMistake}</Text>
-                </View>
-              ) : null}
-
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  triggerHaptic("light");
-                  playSound("tap");
-                  setFlipped(false);
-                }}
-                style={styles.unflipBtn}
-              >
-                <Text style={styles.unflipText}>↩ Đọc lại câu hỏi</Text>
-              </Pressable>
-            </View>
-          )}
         </View>
-      )}
 
-      {/* ============================================================ */}
-      {/* Variant 2: Đối Chiếu Hai Cực (Mindset Contrast Mode)          */}
-      {/* ============================================================ */}
-      {variant === "contrast" && (
-        <View style={styles.contrastCard}>
-          <View style={styles.cardHeader}>
-            <View style={styles.badgeContrast}>
-              <Text style={styles.badgeIcon}>⚖️</Text>
-              <Text style={styles.badgeTextContrast}>ĐỔI GÓC NHÌN</Text>
-            </View>
-            <Text style={styles.tagLabel}>Thói quen cũ vs Cách làm mới</Text>
+        {/* Reflection question */}
+        <Text style={styles.questionText}>{selfCheck.question}</Text>
+
+        {/* Optional gentle hint */}
+        {selfCheck.hint ? (
+          <View style={styles.hintRow}>
+            <Text style={styles.hintIcon}>💡</Text>
+            <Text style={styles.hintText}>{selfCheck.hint}</Text>
           </View>
+        ) : null}
 
-          <Text style={styles.questionText}>{selfCheck.question}</Text>
-
-          {selfCheck.hint ? (
-            <View style={styles.hintBox}>
-              <Text style={styles.hintEmoji}>💡</Text>
-              <Text style={styles.hintContent}>
-                <Text style={{ fontWeight: "700" }}>Gợi ý suy ngẫm: </Text>
-                {selfCheck.hint}
-              </Text>
-            </View>
-          ) : null}
-
-          {/* Hai thẻ đối chiếu được diễn giải dễ hiểu */}
-          <View style={{ gap: 10, marginTop: 4 }}>
-            {commonMistake ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  triggerHaptic("selection");
-                  playSound("tap");
-                  setActiveContrast(activeContrast === "mistake" ? null : "mistake");
-                }}
+        {!revealed ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              triggerHaptic("medium");
+              playSound("reveal");
+              setRevealed(true);
+            }}
+            style={({ pressed }) => [
+              styles.revealBtn,
+              { borderColor: cfg.buttonBorder },
+              pressed && styles.revealBtnPressed,
+            ]}
+          >
+            <Text style={[styles.revealBtnText, { color: cfg.buttonText }]}>
+              {cfg.buttonActionText}
+            </Text>
+            <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
+              <Path
+                d="M9 5l7 7-7 7"
+                stroke={cfg.accent}
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg>
+          </Pressable>
+        ) : (
+          <View style={styles.revealedContent}>
+            {/* Lối mòn nếu là dạng Đổi góc nhìn (Terracotta) */}
+            {cfg.name === "terracotta" && commonMistake ? (
+              <View
                 style={[
-                  styles.versusItem,
-                  styles.versusMistake,
-                  activeContrast === "mistake" && styles.versusSelected,
+                  styles.box,
+                  {
+                    backgroundColor: cfg.mistakeBg,
+                    borderColor: cfg.mistakeBorder,
+                  },
                 ]}
               >
-                <View style={styles.versusHeaderRow}>
-                  <View style={styles.versusBadgeMistake}>
-                    <Text style={styles.versusBadgeTextMistake}>
-                      🛑 CÁCH NGHĨ CŨ (DỄ MẮC BẪY)
-                    </Text>
-                  </View>
-                  <Text style={styles.versusIndicator}>
-                    {activeContrast === "mistake" ? "Thu gọn ▲" : "Chạm để đọc kỹ ▼"}
-                  </Text>
-                </View>
-                <Text style={styles.versusExplainer}>
-                  Thói quen chúng ta hay mắc phải nhưng ít khi hiệu quả lâu dài:
-                </Text>
                 <Text
-                  numberOfLines={activeContrast === "mistake" ? undefined : 2}
-                  style={styles.versusContent}
+                  style={[
+                    styles.tagMono,
+                    { color: cfg.mistakeLabelColor },
+                  ]}
                 >
-                  {commonMistake}
+                  {cfg.mistakeLabel}
                 </Text>
-              </Pressable>
+                <Text style={styles.mistakeText}>{commonMistake}</Text>
+              </View>
             ) : null}
 
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                triggerHaptic("selection");
-                playSound("reveal");
-                setActiveContrast(activeContrast === "breakthrough" ? null : "breakthrough");
-              }}
+            {/* Khối Lời giải / Góc nhìn mở khóa */}
+            <View
               style={[
-                styles.versusItem,
-                styles.versusBreakthrough,
-                activeContrast === "breakthrough" && styles.versusSelected,
+                styles.box,
+                {
+                  backgroundColor: cfg.answerBg,
+                  borderColor: cfg.answerBorder,
+                },
               ]}
             >
-              <View style={styles.versusHeaderRow}>
-                <View style={styles.versusBadgeBreakthrough}>
-                  <Text style={styles.versusBadgeTextBreakthrough}>
-                    ✨ CÁCH NGHĨ MỚI (HIỆU QUẢ HƠN)
-                  </Text>
-                </View>
-                <Text style={styles.versusIndicator}>
-                  {activeContrast === "breakthrough" ? "Thu gọn ▲" : "Chạm để đọc kỹ ▼"}
-                </Text>
-              </View>
-              <Text style={styles.versusExplainer}>
-                Góc nhìn sâu hơn giúp bạn tạo ra bước chuyển biến thật sự:
-              </Text>
               <Text
-                numberOfLines={activeContrast === "breakthrough" ? undefined : 2}
-                style={styles.versusContent}
+                style={[
+                  styles.tagMono,
+                  { color: cfg.answerLabelColor },
+                ]}
               >
-                {selfCheck.answer}
+                {cfg.answerLabel}
               </Text>
-            </Pressable>
-          </View>
-        </View>
-      )}
-
-      {/* ============================================================ */}
-      {/* Variant 3: Khảo Sát Tương Tác Nhanh (Poll Mode)              */}
-      {/* ============================================================ */}
-      {variant === "poll" && (
-        <View style={styles.pollCard}>
-          <View style={styles.cardHeader}>
-            <View style={styles.badgePoll}>
-              <Text style={styles.badgeIcon}>🗳️</Text>
-              <Text style={styles.badgeTextPoll}>NẾU LÀ BẠN?</Text>
+              <Text style={styles.answerText}>{selfCheck.answer}</Text>
             </View>
-            <Text style={styles.tagLabel}>Khảo sát suy nghĩ</Text>
-          </View>
 
-          <Text style={styles.questionText}>{selfCheck.question}</Text>
-
-          <Text style={styles.pollPrompt}>
-            Chọn phương án giống thói quen hiện tại của bạn nhất:
-          </Text>
-
-          {/* Interactive Option Chips */}
-          <View style={{ gap: 8, marginTop: 2 }}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                triggerHaptic("selection");
-                playSound("tap");
-                setPollSelected("A");
-              }}
-              style={[
-                styles.pollOption,
-                pollSelected === "A" && styles.pollOptionChosen,
-              ]}
-            >
-              <View style={styles.pollOptionLeft}>
-                <View
-                  style={[
-                    styles.radioCircle,
-                    pollSelected === "A" && styles.radioCircleActive,
-                  ]}
-                >
-                  {pollSelected === "A" && <View style={styles.radioDot} />}
-                </View>
-                <Text style={styles.pollOptionText}>
-                  Mình thường làm theo thói quen cũ (chỉ nhìn kết quả trước mắt)
-                </Text>
-              </View>
-              {pollSelected !== null && (
-                <Text style={styles.pollPercent}>32% người chọn</Text>
-              )}
-            </Pressable>
-
-            {pollSelected !== null && (
-              <View style={styles.pollProgressBarBg}>
-                <View
-                  style={[
-                    styles.pollProgressBarFill,
-                    { width: "32%", backgroundColor: "#E5DEC9" },
-                  ]}
-                />
-              </View>
-            )}
-
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                triggerHaptic("selection");
-                playSound("tap");
-                setPollSelected("B");
-              }}
-              style={[
-                styles.pollOption,
-                pollSelected === "B" && styles.pollOptionChosen,
-              ]}
-            >
-              <View style={styles.pollOptionLeft}>
-                <View
-                  style={[
-                    styles.radioCircle,
-                    pollSelected === "B" && styles.radioCircleActive,
-                  ]}
-                >
-                  {pollSelected === "B" && <View style={styles.radioDot} />}
-                </View>
-                <Text style={styles.pollOptionText}>
-                  Mình sẽ dừng lại tìm nguyên nhân thật sự (để thay đổi cách làm)
-                </Text>
-              </View>
-              {pollSelected !== null && (
-                <Text style={[styles.pollPercent, { color: "#1B6D9B" }]}>
-                  68% người chọn
-                </Text>
-              )}
-            </Pressable>
-
-            {pollSelected !== null && (
-              <View style={styles.pollProgressBarBg}>
-                <View
-                  style={[
-                    styles.pollProgressBarFill,
-                    { width: "68%", backgroundColor: "#72C3FA" },
-                  ]}
-                />
-              </View>
-            )}
-          </View>
-
-          {/* Revealed Insight after Voting */}
-          {pollSelected !== null ? (
-            <View style={{ gap: 10, marginTop: 10 }}>
-              <View style={styles.answerCard}>
-                <View style={styles.boxTitleRow}>
-                  <Text style={styles.answerIcon}>💡</Text>
-                  <Text style={styles.answerTitle}>
-                    VÌ SAO CÁCH THỨ HAI LẠI HIỆU QUẢ HƠN?
-                  </Text>
-                </View>
-                <Text style={styles.boxBodyText}>{selfCheck.answer}</Text>
-              </View>
-
-              {commonMistake ? (
-                <View style={styles.mistakeCard}>
-                  <View style={styles.boxTitleRow}>
-                    <Text style={styles.mistakeIcon}>⚠️</Text>
-                    <Text style={styles.mistakeTitle}>
-                      SAI LẦM PHỔ BIẾN BẠN NÊN TRÁNH
-                    </Text>
-                  </View>
-                  <Text style={styles.boxBodyText}>{commonMistake}</Text>
-                </View>
-              ) : null}
-
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  triggerHaptic("light");
-                  playSound("tap");
-                  setPollSelected(null);
-                }}
-                style={styles.unflipBtn}
+            {/* Common Mistake cho các dạng khác (nếu có) */}
+            {cfg.name !== "terracotta" && commonMistake ? (
+              <View
+                style={[
+                  styles.box,
+                  {
+                    backgroundColor: cfg.mistakeBg,
+                    borderColor: cfg.mistakeBorder,
+                  },
+                ]}
               >
-                <Text style={styles.unflipText}>Chọn lại phương án khác ↺</Text>
-              </Pressable>
-            </View>
-          ) : null}
-        </View>
-      )}
+                <Text
+                  style={[
+                    styles.tagMono,
+                    { color: cfg.mistakeLabelColor },
+                  ]}
+                >
+                  {cfg.mistakeLabel}
+                </Text>
+                <Text style={styles.mistakeText}>{commonMistake}</Text>
+              </View>
+            ) : null}
+
+            {/* Nút thu gọn thanh nhã */}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                triggerHaptic("light");
+                playSound("tap");
+                setRevealed(false);
+              }}
+              style={styles.collapseBtn}
+            >
+              <Text style={styles.collapseText}>Thu gọn ▲</Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 18,
+    marginVertical: 14,
   },
-
-  // Flip Variant
-  flipCard: {
-    padding: 18,
+  card: {
     borderRadius: 20,
-    backgroundColor: "#FAF6EE",
-    borderWidth: 1.5,
-    borderColor: "#E5DEC9",
+    borderWidth: 1.2,
+    padding: 16,
     gap: 12,
   },
-  cardHeader: {
+  badgeRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
   },
-  badgeFlip: {
+  badge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#EFE6D4",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     borderRadius: 999,
   },
-  badgeTextFlip: {
-    fontSize: 11,
+  badgeText: {
+    fontFamily: monoFont,
+    fontSize: 10.5,
     fontWeight: "700",
-    color: "#6D5F4D",
-    letterSpacing: 0.6,
-  },
-
-  // Contrast Variant
-  contrastCard: {
-    padding: 18,
-    borderRadius: 20,
-    backgroundColor: "#FDFBF7",
-    borderWidth: 1.5,
-    borderColor: "#E2D9C4",
-    gap: 12,
-  },
-  badgeContrast: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "#EDEBF8",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  badgeTextContrast: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#5B4A8C",
-    letterSpacing: 0.6,
-  },
-
-  // Poll Variant
-  pollCard: {
-    padding: 18,
-    borderRadius: 20,
-    backgroundColor: "#FAF8F3",
-    borderWidth: 1.5,
-    borderColor: "#E2D9C4",
-    gap: 12,
-  },
-  badgePoll: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "#FEF3D6",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  badgeTextPoll: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#8B6214",
-    letterSpacing: 0.6,
-  },
-
-  badgeIcon: {
-    fontSize: 12,
-  },
-  tagLabel: {
-    fontSize: 11.5,
-    fontWeight: "600",
-    color: "#8E806D",
+    letterSpacing: 0.8,
   },
   questionText: {
-    fontSize: 16.5,
-    lineHeight: 24,
-    fontWeight: "700",
-    color: INK,
-  },
-  quoteQuestion: {
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 15.5,
+    lineHeight: 22.5,
     fontWeight: "600",
-    color: "#6E6252",
-    fontStyle: "italic",
-    paddingHorizontal: 4,
+    color: theme.ink,
   },
-  hintBox: {
+  hintRow: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 8,
-    backgroundColor: "rgba(255, 255, 255, 0.7)",
-    padding: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(35, 27, 21, 0.08)",
+    gap: 6,
+    paddingHorizontal: 2,
   },
-  hintEmoji: {
+  hintIcon: {
     fontSize: 13,
     marginTop: 1,
   },
-  hintContent: {
-    flex: 1,
-    fontSize: 13,
-    lineHeight: 18.5,
-    color: "#5B5143",
-  },
-
-  // Flip Action Buttons
-  flipActionBtn: {
-    marginTop: 4,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    backgroundColor: INK,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  flipActionText: {
-    fontSize: 13.5,
-    fontWeight: "700",
-    color: "#FDFBF7",
-  },
-  unflipBtn: {
-    paddingVertical: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  unflipText: {
-    fontSize: 12.5,
-    fontWeight: "600",
-    color: "#7A6C58",
-  },
-
-  // Boxes
-  answerCard: {
-    backgroundColor: "#FFFFFF",
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: "#72C3FA",
-    gap: 6,
-  },
-  mistakeCard: {
-    backgroundColor: "#FFF8F5",
-    padding: 13,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: "#F0735E",
-    gap: 5,
-  },
-  boxTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  answerIcon: {
-    fontSize: 13,
-  },
-  answerTitle: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#1B6D9B",
-    letterSpacing: 0.6,
-  },
-  mistakeIcon: {
-    fontSize: 13,
-  },
-  mistakeTitle: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#B83A26",
-    letterSpacing: 0.6,
-  },
-  boxBodyText: {
-    fontSize: 13.5,
-    lineHeight: 20,
-    color: INK,
-  },
-
-  // Versus Mode
-  versusItem: {
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    gap: 6,
-  },
-  versusMistake: {
-    backgroundColor: "#FFF7F4",
-    borderColor: "#F5C8BE",
-  },
-  versusBreakthrough: {
-    backgroundColor: "#F2F9F5",
-    borderColor: "#B8E3D5",
-  },
-  versusSelected: {
-    borderColor: INK,
-    borderWidth: 2,
-  },
-  versusHeaderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  versusBadgeMistake: {
-    backgroundColor: "#FFEBE5",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  versusBadgeTextMistake: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#B83A26",
-    letterSpacing: 0.5,
-  },
-  versusBadgeBreakthrough: {
-    backgroundColor: "#E2F4ED",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  versusBadgeTextBreakthrough: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#1B8062",
-    letterSpacing: 0.5,
-  },
-  versusIndicator: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#7A6C58",
-  },
-  versusExplainer: {
-    fontSize: 12,
-    color: "#7A6C58",
-    fontStyle: "italic",
-    lineHeight: 16,
-  },
-  versusContent: {
-    fontSize: 13.5,
-    lineHeight: 19.5,
-    color: INK,
-  },
-
-  // Poll Mode
-  pollOption: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1.5,
-    borderColor: "#DFD7C2",
-  },
-  pollOptionChosen: {
-    borderColor: INK,
-    backgroundColor: "#FAF6EE",
-  },
-  pollOptionLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    flex: 1,
-    paddingRight: 8,
-  },
-  radioCircle: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 1.5,
-    borderColor: "#9E907E",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  radioCircleActive: {
-    borderColor: INK,
-  },
-  radioDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: INK,
-  },
-  pollOptionText: {
+  hintText: {
     fontSize: 13,
     lineHeight: 18,
-    fontWeight: "600",
-    color: INK,
+    color: "#787268",
     flex: 1,
-  },
-  pollPercent: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#7A6C58",
-  },
-  pollProgressBarBg: {
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "rgba(35, 27, 21, 0.06)",
-    overflow: "hidden",
-    marginHorizontal: 4,
-    marginTop: -2,
-    marginBottom: 4,
-  },
-  pollProgressBarFill: {
-    height: "100%",
-    borderRadius: 2,
-  },
-  pollPrompt: {
-    fontSize: 12.5,
-    color: "#7A6C58",
     fontStyle: "italic",
+  },
+  revealBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1.2,
+    borderRadius: 14,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
     marginTop: 2,
-    marginBottom: 4,
+  },
+  revealBtnPressed: {
+    opacity: 0.85,
+    transform: [{ translateY: 1 }],
+  },
+  revealBtnText: {
+    fontSize: 13.5,
+    fontWeight: "600",
+  },
+  revealedContent: {
+    gap: 10,
+    marginTop: 2,
+  },
+  box: {
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 13,
+    gap: 5,
+  },
+  tagMono: {
+    fontFamily: monoFont,
+    fontSize: 10.5,
+    fontWeight: "700",
+    letterSpacing: 0.8,
+  },
+  answerText: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: theme.ink,
+  },
+  mistakeText: {
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: "#4A352F",
+  },
+  collapseBtn: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 6,
+    marginTop: 2,
+  },
+  collapseText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#8C7E6C",
   },
 });

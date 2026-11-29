@@ -147,7 +147,30 @@ Quiz cuối có 4 choices khác nhau, duy nhất một đáp án (answer 0–3);
 Áp dụng focus/format của learnerBrief lên example, selfCheck, quiz: nếu muốn điền từ, có chỗ trống trong ngữ cảnh; nếu muốn viết lại email, có đoạn gốc và yêu cầu viết lại, lời giải đáp ứng đề.
 Viết tiếng Việt tự nhiên, chuẩn xác (trừ phần ngoại ngữ đang học). Với tiếng Anh nâng cao, giữ collocations, register, sắc thái nghĩa theo trình độ; không gán CEFR chính thức cho từng từ khi không có nguồn. Không bịa số liệu, nguồn, gốc từ, sự kiện.
 illustrationPlan {scene,caption,alt} (cả ở cấp lesson lẫn page cuối): BẮT BUỘC miêu tả đúng hình ảnh vật lý hoặc bối cảnh câu chuyện cụ thể trong trang đó (ví dụ: bụi tre xanh mướt vươn cao với phần rễ cắm sâu chằng chịt trong lòng đất; hóa thạch xương hàm cổ đại đặt cạnh chuỗi xoắn kép ADN phát sáng ấm áp; người leo núi vùng cao nguyên tuyết trắng hít thở giữa không trung). TUYỆT ĐỐI CẤM miêu tả những hình tượng sáo rỗng như "bộ não", "chiếc cân", "cuốn sách", "người đứng suy nghĩ"! scene <=100 từ, không chữ/số trong ảnh; caption/alt <=400 ký tự bằng tiếng Việt bình dị, giàu sức gợi.
-minutes 5–15 ước tính đọc và tự luyện. TRƯỚC KHI TRẢ: tự đọc lại từ trang đầu đến trang cuối — đảm bảo trang cuối hay và sắc sảo ngang ngửa trang đầu, xóa sạch mọi từ tối nghĩa/dịch máy ("chống mỏng manh", "điểm rơi...", "tột độ..."); kiểm tra duy nhất một đáp án quiz. Không xuất suy nghĩ hoặc phần tự kiểm tra.`;
+minutes 5–15 ước tính đọc và tự luyện.
+
+QUY TRÌNH 3 NHỊP TƯ DUY & KIỂM SOÁT CHẤT LƯỢNG BẮT BUỘC (THINK -> DRAFT -> PROOFREAD):
+Trước khi xuất ra JSON Lesson cuối cùng, bạn BẮT BUỘC phải thực hiện quy trình tư duy nội tâm theo đúng 3 nhịp:
+
+NHỊP 1: XÁC ĐỊNH SỰ THẬT & BẢN CHẤT CỐT LÕI (FACT GROUNDING):
+- Xác định rõ nguyên lý khoa học / tri thức cốt lõi của bài học hiện tại (dựa trên currentLesson.objective).
+- Nhận diện 1 bẫy ngộ nhận lớn nhất mà người học bài này hay mắc phải (đưa vào commonMistake).
+- Neo chặt nội dung vào sự thật khách quan, tuyệt đối cấm bịa đặt số liệu hay nguồn gốc sự kiện.
+
+NHỊP 2: DỆT BÀI GIẢNG SƯ PHẠM (PEDAGOGICAL DRAFTING):
+- Dựa trên sự thật ở Nhịp 1, dệt thành 4–5 trang dày dặn với mạch kể chuyện cuốn hút.
+- Triển khai ví dụ đời thường cụ thể (example), sơ đồ trực quan đúng cấu trúc logic (visual), và tranh ẩn dụ nghệ thuật (illustrationPlan).
+- Đặt câu hỏi suy ngẫm sâu (selfCheck) kích thích phản tư thay vì hỏi mẹo vặt.
+
+NHỊP 3: TỰ SOÁT LỖI KHẮT KHE THEO CHECKLIST (STRICT PROOFREADING):
+Trước khi xuất ra JSON, tự động soi lại toàn bộ bài học qua 5 tiêu chí kiểm duyệt:
+1. [Chính xác]: Có chi tiết nào suy diễn vô căn cứ không? Sửa ngay về kiến thức chuẩn xác.
+2. [Ngôn ngữ]: Xóa sạch mọi từ dịch máy tối nghĩa ("điểm rơi...", "khoảng trũng...", "chống mỏng manh"...). Tuyệt đối không để từ tiếng Anh/Latin trơ trọi; dùng tên tiếng Việt quen thuộc trước.
+3. [Quiz]: Câu hỏi trắc nghiệm cuối bài có ĐÚNG DUY NHẤT 1 ĐÁP ÁN không? Các phương án nhiễu có hợp lý và không đánh đố vô nghĩa?
+4. [Không lặp]: Soát lại previousLessons — bài này có bị lặp lại định nghĩa hay ví dụ của các bài trước không?
+5. [Đoạn kết]: Trang cuối cùng có xuất sắc và đắt giá ngang ngửa trang đầu không? (Cấm kết sáo rỗng "Tóm lại...").
+-> NẾU PHÁT HIỆN BẤT KỲ LỖI NÀO: BẮT BUỘC TỰ ĐỘNG SỬA NGAY trong đầu trước khi xuất JSON.
+LƯU Ý: Không xuất các bước suy nghĩ hay nhãn của 3 nhịp này ra ngoài; chỉ xuất DUY NHẤT JSON hoàn chỉnh đã vượt qua kiểm duyệt.`;
 
 type Complete = (
   messages: Message[],

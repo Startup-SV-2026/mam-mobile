@@ -1,6 +1,7 @@
 import React from "react";
 import { Text, View, StyleSheet } from "react-native";
 import { theme as t } from "../ui/ui";
+import { Icon } from "../ui/Icon";
 import { cleanParagraphBreaks } from "../../lib/visual-design";
 
 interface FormattedBodyProps {
@@ -68,7 +69,7 @@ export function FormattedBody({ body }: FormattedBodyProps) {
           return (
             <View key={idx} style={styles.calloutCard}>
               <View style={styles.calloutHeader}>
-                <Text style={styles.calloutIcon}>💡</Text>
+                <Icon name="sparkle" size={14} color={t.accent} />
                 <Text style={styles.calloutLabel}>ĐIỂM SÁNG CẦN NHỚ</Text>
               </View>
               <FormattedParagraph text={cleanText} style={styles.calloutText} />
@@ -89,7 +90,7 @@ export function FormattedBody({ body }: FormattedBodyProps) {
               {lines.map((line, lineIdx) => (
                 <View key={lineIdx} style={styles.bulletRow}>
                   <View style={styles.bulletDot}>
-                    <Text style={{ fontSize: 13 }}>🌱</Text>
+                    <View style={styles.bulletPip} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <FormattedParagraph
@@ -145,20 +146,21 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   paragraph: {
-    fontSize: 17,
-    lineHeight: 27.5,
-    color: t.ink,
-    letterSpacing: -0.15,
+    fontSize: 17.5,
+    lineHeight: 28.5,
+    color: "#221A15",
+    letterSpacing: -0.2,
   },
   boldText: {
     fontWeight: "700",
-    color: t.ink,
+    color: "#16110D",
   },
   termText: {
     fontWeight: "600",
+    color: t.accent,
     textDecorationLine: "underline",
     textDecorationStyle: "dotted",
-    textDecorationColor: "rgba(35, 27, 21, 0.45)",
+    textDecorationColor: "rgba(39, 132, 61, 0.4)",
   },
   listContainer: {
     gap: 10,
@@ -166,16 +168,24 @@ const styles = StyleSheet.create({
   },
   bulletRow: {
     flexDirection: "row",
-    gap: 10,
+    gap: 12,
     alignItems: "flex-start",
   },
   bulletDot: {
-    marginTop: 2,
+    marginTop: 10,
+    width: 8,
+    alignItems: "center",
+  },
+  bulletPip: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: t.accent,
   },
   bulletText: {
     fontSize: 16.5,
-    lineHeight: 25,
-    color: t.ink,
+    lineHeight: 26,
+    color: "#221A15",
   },
   numberedRow: {
     flexDirection: "row",
@@ -199,23 +209,26 @@ const styles = StyleSheet.create({
     color: t.accent,
   },
   calloutCard: {
-    backgroundColor: "#F7F4EC",
+    backgroundColor: "#F9F6EE",
     borderRadius: 16,
     borderWidth: 1,
     borderColor: "rgba(35, 27, 21, 0.08)",
-    borderLeftWidth: 4,
+    borderLeftWidth: 3.5,
     borderLeftColor: t.primary,
-    padding: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
     gap: 8,
-    marginVertical: 6,
+    marginVertical: 8,
+    shadowColor: t.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
   },
   calloutHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-  },
-  calloutIcon: {
-    fontSize: 14,
   },
   calloutLabel: {
     fontSize: 11,
@@ -226,7 +239,7 @@ const styles = StyleSheet.create({
   calloutText: {
     fontSize: 15.5,
     lineHeight: 24,
-    color: t.ink,
+    color: "#221A15",
     fontWeight: "500",
   },
 });

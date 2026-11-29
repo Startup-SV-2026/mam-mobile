@@ -134,8 +134,8 @@ export function TactileButton({
                 styles.label,
                 {
                   color: textColor,
-                  fontSize: size === "lg" ? 13 : 11,
-                  letterSpacing: size === "lg" ? 1.6 : 1.2,
+                  fontSize: size === "lg" ? 14 : 12,
+                  letterSpacing: size === "lg" ? 0.5 : 0.3,
                 },
               ]}
             >
@@ -172,12 +172,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   arrowText: {
-    fontFamily: monoFont,
     fontSize: 14,
     fontWeight: "700",
   },
   label: {
-    fontFamily: monoFont,
     fontWeight: "700",
     textAlign: "center",
   },
