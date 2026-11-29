@@ -21,7 +21,7 @@ interface MamRoadmapProps {
   generation: { busy: boolean; error: string; retry: () => void };
 }
 
-// Gentle zigzag path matching Wondering app
+// Gentle zigzag path
 const ZIGZAG_OFFSETS = [0, 16, 28, 14, -8, 10, 22, 6, -6, 16];
 
 export function MamRoadmap({
@@ -69,7 +69,7 @@ export function MamRoadmap({
         </View>
       )}
 
-      {/* 1. Course Hero Card (Bo góc 22px chuẩn Wondering) */}
+      {/* 1. Course Hero Card */}
       <View style={styles.courseHeroCard}>
         <View style={styles.artBox}>
           <CourseArt
@@ -88,7 +88,7 @@ export function MamRoadmap({
             <Text numberOfLines={1} style={styles.heroTitle}>
               {course.title}
             </Text>
-            <Text style={{ fontSize: 12, color: t.muted, lineHeight: 12 }}>{"⌃\n⌄"}</Text>
+            <Icon name="chevron" size={14} color={t.muted} />
           </Pressable>
 
           <View style={{ marginTop: 4 }}>
@@ -99,13 +99,13 @@ export function MamRoadmap({
         <IconButton name="more" label="Tùy chọn khóa học" onPress={onTutor} />
       </View>
 
-      {/* 2. Chapter / Section Card (Bo góc 20px, font chuẩn Wondering) */}
+      {/* 2. Chapter / Section Card */}
       {sections.map((section, sIdx) => {
         const sectionLessonsDone = section.items.filter(
           ({ index }) => completed[`${course.id}:${index}`],
         ).length;
 
-        // Clean up redundant "Chương 1 · Chương 1:" prefix to match Wondering's clean format
+        // Clean up redundant section prefix
         const cleanSectionTitle = section.title
           .replace(/^chương\s+\d+\s*[·:–-]\s*/iu, "")
           .replace(/^chương\s+\d+\s*[·:–-]\s*/iu, "")

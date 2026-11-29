@@ -86,9 +86,8 @@ export function CourseSidebarModal({
                 onClose();
                 onCreateCourse();
               }}
-              style={{ width: 175 }}
             >
-              + Tạo khóa mới
+              + TẠO KHÓA MỚI
             </TactileButton>
           </View>
         </SafeAreaView>

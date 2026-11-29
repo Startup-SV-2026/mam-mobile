@@ -36,7 +36,7 @@ const THEMES: ThemeConfig[] = [
   // 0: Botanical - Olive Moss & Coral Terracotta
   {
     title: "Góc suy ngẫm",
-    buttonActionText: "Xem góc nhìn & lời giải",
+    buttonActionText: "Xem lời giải",
     answerLabel: "Lời giải",
     answerSolid: "#869E45", // Olive Moss
     answerSoft: "#E6EDCF",
@@ -47,7 +47,7 @@ const THEMES: ThemeConfig[] = [
   // 1: Terracotta - Warm Coral & Sage Teal
   {
     title: "Đổi góc nhìn",
-    buttonActionText: "Khám phá chiều sâu vấn đề",
+    buttonActionText: "Xem góc nhìn",
     answerLabel: "Góc nhìn mở khóa",
     answerSolid: "#58B8A5", // Sage Teal
     answerSoft: "#DCF2EE",
@@ -58,7 +58,7 @@ const THEMES: ThemeConfig[] = [
   // 2: Slate - Sky Blue & Warm Ochre
   {
     title: "Tự vấn bản thân",
-    buttonActionText: "Mở khóa đúc kết bài học",
+    buttonActionText: "Xem đúc kết",
     answerLabel: "Đúc kết bài học",
     answerSolid: "#72C3FA", // Sky Blue
     answerSoft: "#E2F2FE",
@@ -103,11 +103,13 @@ export function SelfCheckCard({
         {/* Question: Font sans-serif tự nhiên, đậm, căn giữa đồng bộ với layout thẻ sơ đồ */}
         <Text style={styles.questionText}>{selfCheck.question}</Text>
 
-        {/* Hint: Phong cách tối giản như takeaway trong LessonFigure, không dùng hộp xám cồng kềnh */}
+        {/* Hint: Căn giữa tự nhiên, emoji bóng đèn đi liền với dòng gợi ý */}
         {selfCheck.hint ? (
           <View style={styles.hintRow}>
-            <Text style={styles.hintIcon}>💡</Text>
-            <Text style={styles.hintText}>{selfCheck.hint}</Text>
+            <Text style={styles.hintText}>
+              <Text style={styles.hintIcon}>💡 </Text>
+              {selfCheck.hint}
+            </Text>
           </View>
         ) : null}
 
@@ -240,26 +242,22 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingHorizontal: 4,
   },
-  // Gợi ý nhẹ nhàng: Không dùng nền xám nặng nề
+  // Gợi ý nhẹ nhàng: Căn giữa tự nhiên, không đẩy lệch icon
   hintRow: {
-    flexDirection: "row",
+    paddingHorizontal: 16,
+    marginTop: -2,
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    marginTop: -4,
   },
   hintIcon: {
-    fontSize: 13,
-    color: "#8E806D",
+    fontSize: 13.5,
   },
   hintText: {
     fontSize: 13.5,
-    lineHeight: 20,
+    lineHeight: 21,
     color: "#6D5F4D",
     fontStyle: "italic",
     textAlign: "center",
-    flex: 1,
   },
   // Nút 3D Tactile mở đáp án viền mực
   revealWrap: {

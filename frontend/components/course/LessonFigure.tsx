@@ -175,23 +175,19 @@ function ComparisonCards({
       {takeaway ? (
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 6,
             marginTop: 4,
             paddingHorizontal: 4,
           }}
         >
-          <Text style={{ fontSize: 13, color: "#8E806D" }}>💡</Text>
           <Text
             style={{
               fontSize: 13,
               lineHeight: 19,
               color: "#6D5F4D",
               fontStyle: "italic",
-              flex: 1,
             }}
           >
+            <Text style={{ fontSize: 13 }}>💡 </Text>
             {takeaway}
           </Text>
         </View>

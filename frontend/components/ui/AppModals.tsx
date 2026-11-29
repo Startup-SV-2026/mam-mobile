@@ -11,6 +11,8 @@ import {
 import type { Course } from "../../types/course";
 import { ui, theme as t, Action, IconButton, TactileButton, monoFont } from "./ui";
 import { Icon } from "./Icon";
+import { triggerHaptic, playSound } from "../../lib/feedback";
+import { MamMascot } from "../mascot/MamMascot";
 
 interface LessonActionModalProps {
   visible: boolean;
@@ -39,20 +41,30 @@ export function LessonActionModal({
   const lesson = course.lessons[selectedLesson ?? 0];
   if (!lesson) return null;
 
+  const lessonNumber = (selectedLesson ?? 0) + 1;
+  const brief = lesson.oneSentence || lesson.subtitle;
+
   return (
     <View style={styles.overlay}>
       <Pressable style={styles.backdrop} onPress={onClose} />
       <View style={styles.sheet}>
         <View style={styles.dragHandle} />
-        <View style={[ui.row, { justifyContent: "space-between", alignItems: "flex-start" }]}>
+
+        <View style={styles.headerRow}>
           <View style={{ flex: 1, paddingRight: 12 }}>
-            <Text numberOfLines={2} style={[ui.title, { fontSize: 20, lineHeight: 26 }]}>
+            <View style={styles.eyebrowRow}>
+              <Text numberOfLines={1} style={styles.eyebrowText}>
+                {`BÀI ${lessonNumber}/${course.lessons.length} · ${lesson.section || course.title}`.toLocaleUpperCase("vi")}
+              </Text>
+              {isCompleted && (
+                <View style={styles.doneBadge}>
+                  <Icon name="check" size={10} color="#216E33" />
+                  <Text style={styles.doneBadgeText}>ĐÃ HỌC</Text>
+                </View>
+              )}
+            </View>
+            <Text numberOfLines={2} style={styles.lessonTitle}>
               {lesson.title}
-            </Text>
-            <Text style={[ui.body, { fontSize: 13, marginTop: 4 }]}>
-              {isCompleted
-                ? "Đã hoàn thành · Sẵn sàng ôn tập"
-                : `${lesson.minutes} phút khám phá`}
             </Text>
           </View>
           <IconButton
@@ -62,31 +74,88 @@ export function LessonActionModal({
           />
         </View>
 
-        <View style={{ gap: 10, marginTop: 6 }}>
-          <TactileButton arrow icon="notes" onPress={onRead}>
-            Đọc bài học
-          </TactileButton>
-          <TactileButton variant="secondary" icon="headphones" onPress={onPodcast}>
-            Nghe Podcast
-          </TactileButton>
-          <TactileButton variant="secondary" icon="review" onPress={onQuiz}>
-            Luyện tập nhanh
-          </TactileButton>
+        {brief ? (
+          <View style={styles.briefCard}>
+            <Text numberOfLines={2} style={styles.briefText}>
+              “{brief}”
+            </Text>
+          </View>
+        ) : null}
+
+        <View style={styles.metaRow}>
+          <View style={styles.metaChip}>
+            <Text style={styles.metaChipText}>⏱ {lesson.minutes || 3} phút</Text>
+          </View>
+          <View style={styles.metaChip}>
+            <Text style={styles.metaChipText}>📖 {lesson.pages?.length || 3} thẻ học</Text>
+          </View>
+          <View style={styles.metaChip}>
+            <Text style={styles.metaChipText}>⚡ 1 câu ôn tập</Text>
+          </View>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={onTutor}
-          style={styles.tutorRow}
-        >
-          <View style={styles.tutorIconCircle}>
-            <Icon name="chat" size={17} color={t.primary} />
+        <View style={{ gap: 10, marginTop: 2 }}>
+          <TactileButton arrow icon="notes" onPress={onRead}>
+            {isCompleted ? "ĐỌC LẠI BÀI HỌC" : "BẮT ĐẦU ĐỌC BÀI"}
+          </TactileButton>
+
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <TactileButton variant="secondary" icon="headphones" onPress={onPodcast}>
+                PODCAST
+              </TactileButton>
+            </View>
+            <View style={{ flex: 1 }}>
+              <TactileButton variant="secondary" icon="review" onPress={onQuiz}>
+                ÔN TẬP
+              </TactileButton>
+            </View>
           </View>
-          <Text style={[ui.body, { flex: 1, color: t.ink, fontWeight: "600", marginLeft: 10 }]}>
-            Hỏi gia sư Mầm về bài này
-          </Text>
-          <Text style={{ fontFamily: monoFont, color: t.muted, fontSize: 16 }}>↗</Text>
-        </Pressable>
+        </View>
+
+        <View style={{ position: "relative", height: 56, marginTop: 2 }}>
+          <View
+            style={[
+              styles.tutorRow,
+              {
+                position: "absolute",
+                top: 3.5,
+                left: 0,
+                right: 0,
+                height: 52,
+                backgroundColor: "#D0C7B8",
+                borderColor: "#C2B8A6",
+              },
+            ]}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Hỏi gia sư Mầm về bài này"
+            onPress={() => {
+              triggerHaptic("light");
+              playSound("tap");
+              onTutor();
+            }}
+            style={({ pressed }) => [
+              styles.tutorRow,
+              {
+                position: "absolute",
+                top: pressed ? 3.5 : 0,
+                left: 0,
+                right: 0,
+                height: 52,
+              },
+            ]}
+          >
+            <View style={styles.tutorIconCircle}>
+              <MamMascot size={26} mood="happy" />
+            </View>
+            <Text style={[ui.body, { flex: 1, color: t.ink, fontWeight: "600", marginLeft: 10 }]}>
+              Hỏi gia sư Mầm về bài này
+            </Text>
+            <Text style={{ fontFamily: monoFont, color: t.muted, fontSize: 16 }}>↗</Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -139,7 +208,7 @@ export function NotesModal({
             textAlignVertical="top"
             style={[ui.input, { minHeight: 180, lineHeight: 25 }]}
           />
-          <Text style={[ui.label, { fontSize: 10 }]}>
+          <Text style={[ui.label, { fontSize: 10.5, letterSpacing: 0.6, fontFamily: undefined }]}>
             TỰ ĐỘNG LƯU TRÊN THIẾT BỊ
           </Text>
           <TactileButton arrow onPress={onClose}>
@@ -174,7 +243,7 @@ export function ResetConfirmModal({
           xóa.
         </Text>
         <View style={{ gap: 10, marginTop: 4 }}>
-          <TactileButton onPress={onConfirm}>
+          <TactileButton variant="danger" onPress={onConfirm}>
             XÓA DỮ LIỆU
           </TactileButton>
           <TactileButton variant="secondary" onPress={onCancel}>
@@ -208,8 +277,8 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     backgroundColor: t.surface,
     borderRadius: 28,
-    padding: 24,
-    gap: 16,
+    padding: 22,
+    gap: 12,
     zIndex: 1,
     borderWidth: 1.5,
     borderColor: t.line,
@@ -225,7 +294,79 @@ const styles = StyleSheet.create({
     borderRadius: 2.5,
     backgroundColor: "#DED8CB",
     alignSelf: "center",
+    marginBottom: 2,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+  },
+  eyebrowRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
     marginBottom: 4,
+    flexWrap: "wrap",
+  },
+  eyebrowText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: t.accent,
+    letterSpacing: 0.6,
+  },
+  doneBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    backgroundColor: "#E5F0E7",
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  doneBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#216E33",
+    letterSpacing: 0.4,
+  },
+  lessonTitle: {
+    fontSize: 21,
+    lineHeight: 27,
+    fontWeight: "700",
+    color: t.ink,
+    letterSpacing: -0.3,
+  },
+  briefCard: {
+    backgroundColor: "#F3EDE2",
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#E6DFC8",
+  },
+  briefText: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: t.ink,
+    fontStyle: "italic",
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  metaChip: {
+    backgroundColor: t.bg,
+    paddingHorizontal: 10,
+    paddingVertical: 4.5,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: t.line,
+  },
+  metaChipText: {
+    fontSize: 12,
+    color: t.muted,
+    fontWeight: "500",
   },
   tutorRow: {
     flexDirection: "row",
@@ -236,7 +377,6 @@ const styles = StyleSheet.create({
     backgroundColor: t.soft,
     borderWidth: 1,
     borderColor: t.line,
-    marginTop: 4,
   },
   tutorIconCircle: {
     width: 34,

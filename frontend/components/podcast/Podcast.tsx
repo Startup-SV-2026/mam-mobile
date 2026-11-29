@@ -6,8 +6,9 @@ import type { Course, Progress } from "../../types/course";
 import { buildEpisode } from "../../audio/transcript";
 import type { PodcastController } from "../../hooks/usePodcast";
 import { lessonState } from "../../lib/roadmap";
-import { Action, theme as t, ui } from "../ui/ui";
+import { Action, theme as t, ui, TactileButton, TactileCircleButton, IconButton } from "../ui/ui";
 import { Icon } from "../ui/Icon";
+import { triggerHaptic, playSound } from "../../lib/feedback";
 function clock(value: number) {
   const n = Math.max(0, Math.floor(value || 0));
   return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
@@ -52,7 +53,7 @@ export function Podcast({
               <Icon name="headphones" color={t.onPrimary} size={28} />
             </View>
             <View style={{ flex: 1, gap: 5 }}>
-              <Text style={ui.label}>BÀI GIẢNG</Text>
+              <Text style={[ui.label, { letterSpacing: 0.8, fontFamily: undefined }]}>BÀI GIẢNG</Text>
               <Text
                 style={{
                   fontSize: 21,
@@ -109,17 +110,18 @@ export function Podcast({
               }
             />
           )}
-          <View style={[ui.row, { justifyContent: "center", gap: 14 }]}>
-            <Pressable
-              accessibilityRole="button"
+          <View style={[ui.row, { justifyContent: "center", alignItems: "center", gap: 18, marginVertical: 6 }]}>
+            <TactileCircleButton
+              size={48}
+              variant="secondary"
               accessibilityLabel="Lùi 15 giây"
               onPress={() => void p.jump(-1)}
-              style={{ padding: 14 }}
-            >
-              <Icon name="previous" size={26} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
+              icon="previous"
+              iconSize={22}
+            />
+            <TactileCircleButton
+              size={64}
+              variant="primary"
               accessibilityLabel={
                 p.loading
                   ? "Hủy chuẩn bị"
@@ -130,80 +132,65 @@ export function Podcast({
               onPress={() =>
                 void (p.playing || p.loading ? p.pause() : p.resume())
               }
-              style={{
-                height: 64,
-                width: 64,
-                borderRadius: 32,
-                backgroundColor: t.primary,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              {p.loading ? (
-                <Icon name="close" color={t.onPrimary} size={24} />
-              ) : (
-                <Icon
-                  name={p.loading ? "close" : p.playing ? "pause" : "play"}
-                  color={t.onPrimary}
-                  size={28}
-                />
-              )}
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
+              icon={p.loading ? "close" : p.playing ? "pause" : "play"}
+              iconSize={26}
+            />
+            <TactileCircleButton
+              size={48}
+              variant="secondary"
               accessibilityLabel="Tiến 15 giây"
               onPress={() => void p.jump(1)}
-              style={{ padding: 14 }}
-            >
-              <Icon name="next" size={26} />
-            </Pressable>
+              icon="next"
+              iconSize={22}
+            />
           </View>
-          <View style={[ui.row, { justifyContent: "space-between" }]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Tốc độ ${p.rate}. Nhấn để đổi tốc độ`}
-              onPress={() =>
-                void p.changeRate(
-                  p.rate === 1
-                    ? 1.25
-                    : p.rate === 1.25
-                      ? 1.5
-                      : p.rate === 1.5
-                        ? 0.75
-                        : 1,
-                )
-              }
-              style={{ padding: 10 }}
-            >
-              <Text style={{ color: t.accent, fontWeight: "600" }}>
-                {p.rate}×
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setTranscript(!transcript)}
-              style={{ padding: 10 }}
-            >
-              <Text style={{ color: t.accent }}>
+          <View style={{ flexDirection: "row", gap: 8, justifyContent: "space-between" }}>
+            <View style={{ flex: 1 }}>
+              <TactileButton
+                size="sm"
+                variant="secondary"
+                onPress={() =>
+                  void p.changeRate(
+                    p.rate === 1
+                      ? 1.25
+                      : p.rate === 1.25
+                        ? 1.5
+                        : p.rate === 1.5
+                          ? 0.75
+                          : 1,
+                  )
+                }
+              >
+                {`${p.rate}×`}
+              </TactileButton>
+            </View>
+            <View style={{ flex: 2 }}>
+              <TactileButton
+                size="sm"
+                variant={transcript ? "primary" : "secondary"}
+                onPress={() => setTranscript(!transcript)}
+              >
                 {transcript ? "Ẩn bản đọc" : "Xem bản đọc"}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Dừng nghe"
-              onPress={() => void p.stop()}
-              style={{ padding: 10 }}
-            >
-              <Text style={{ color: t.muted }}>Dừng</Text>
-            </Pressable>
+              </TactileButton>
+            </View>
+            <View style={{ flex: 1 }}>
+              <TactileButton
+                size="sm"
+                variant="neutral"
+                onPress={() => void p.stop()}
+              >
+                Dừng
+              </TactileButton>
+            </View>
           </View>
-          <Action
-            secondary
+          <TactileButton
+            variant="secondary"
+            size="md"
             icon="notes"
             onPress={() => onRead(e.courseId, e.lessonIndex)}
           >
-            Đọc bài học
-          </Action>
+            ĐỌC BÀI HỌC
+          </TactileButton>
         </View>
       )}
       {p.error ? (
@@ -215,15 +202,15 @@ export function Podcast({
             {p.error}
           </Text>
           {e && (
-            <Action secondary onPress={() => void p.load(e)}>
-              Thử lại
-            </Action>
+            <TactileButton variant="secondary" size="sm" onPress={() => void p.load(e)}>
+              THỬ LẠI
+            </TactileButton>
           )}
         </View>
       ) : null}
       {transcript && e && (
         <View style={{ gap: 16 }}>
-          <Text style={[ui.title, { fontSize: 22 }]}>Bản đọc</Text>
+          <Text style={[ui.title, { fontSize: 20 }]}>Bản đọc</Text>
           {e.segments.map((s, i) => (
             <View
               key={i}
@@ -249,7 +236,7 @@ export function Podcast({
           ))}
         </View>
       )}
-      <Text style={[ui.title, { fontSize: 22 }]}>Chọn khóa học</Text>
+      <Text style={[ui.title, { fontSize: 20 }]}>Chọn khóa học</Text>
       <View style={[ui.row, { flexWrap: "wrap", gap: 8 }]}>
         {courses.map((c) => (
           <Pressable
@@ -260,12 +247,23 @@ export function Podcast({
             style={[
               ui.input,
               {
-                padding: 11,
+                paddingHorizontal: 14,
+                paddingVertical: 9,
+                borderRadius: 16,
                 backgroundColor: c.id === course.id ? t.selected : t.surface,
+                borderColor: c.id === course.id ? t.primary : t.line,
               },
             ]}
           >
-            <Text style={{ fontSize: 13, color: t.ink }}>{c.title}</Text>
+            <Text
+              style={{
+                fontSize: 13,
+                fontWeight: c.id === course.id ? "600" : "400",
+                color: c.id === course.id ? t.primary : t.ink,
+              }}
+            >
+              {c.title}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -374,8 +372,9 @@ export function MiniPodcast({
           </Text>
         </View>
       </Pressable>
-      <Pressable
-        accessibilityRole="button"
+      <TactileCircleButton
+        size={38}
+        variant="primary"
         accessibilityLabel={
           p.loading
             ? "Hủy chuẩn bị"
@@ -384,21 +383,14 @@ export function MiniPodcast({
               : "Phát podcast"
         }
         onPress={() => void (p.playing || p.loading ? p.pause() : p.resume())}
-        style={{ padding: 12 }}
-      >
-        <Icon
-          name={p.loading ? "close" : p.playing ? "pause" : "play"}
-          color={t.accent}
-        />
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Đóng podcast"
+        icon={p.loading ? "close" : p.playing ? "pause" : "play"}
+        iconSize={16}
+      />
+      <IconButton
+        name="close"
+        label="Đóng podcast"
         onPress={() => void p.stop()}
-        style={{ padding: 10 }}
-      >
-        <Icon name="close" size={18} color={t.muted} />
-      </Pressable>
+      />
     </View>
   );
 }

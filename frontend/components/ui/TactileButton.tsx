@@ -21,7 +21,7 @@ export const monoFont = Platform.select({
 export interface TactileButtonProps {
   children: React.ReactNode;
   onPress: () => void;
-  variant?: "primary" | "secondary" | "neutral";
+  variant?: "primary" | "secondary" | "neutral" | "danger";
   size?: "sm" | "md" | "lg";
   disabled?: boolean;
   icon?: IconName;
@@ -32,8 +32,8 @@ export interface TactileButtonProps {
 
 /**
  * TactileButton:
- * Wondering-signature 3D mechanical push button with physical bottom rim bevel,
- * crisp uppercase monospace text, and mechanical depression on press.
+ * 3D mechanical push button with physical bottom rim bevel,
+ * crisp readable typography, and mechanical depression on press.
  */
 export function TactileButton({
   children,
@@ -43,27 +43,33 @@ export function TactileButton({
   disabled = false,
   icon,
   arrow = false,
-  mono = true,
+  mono = false,
   style,
 }: TactileButtonProps) {
   const isSecondary = variant === "secondary";
   const isNeutral = variant === "neutral";
+  const isDanger = variant === "danger";
 
   // Colors:
   // Primary: Mầm green face with darker green bevel rim
-  // Secondary: Clean white face with warm beige bevel rim (matches image exactly)
+  // Secondary: Clean white face with warm beige bevel rim
   // Neutral: Warm clay grey face with darker grey bevel rim
+  // Danger: Coral red face with darker red bevel rim
   const faceBg = isSecondary
     ? "#FFFFFF"
     : isNeutral
       ? "#8D8882"
-      : "#237335";
+      : isDanger
+        ? "#D9533C"
+        : "#237335";
 
   const rimBg = isSecondary
     ? "#C5BBAE"
     : isNeutral
       ? "#68645F"
-      : "#164B22";
+      : isDanger
+        ? "#9E3421"
+        : "#164B22";
 
   const textColor = isSecondary ? "#262320" : "#FFFFFF";
   const borderColor = isSecondary ? "#DDD5C6" : rimBg;
@@ -164,6 +170,127 @@ export function TactileButton({
   );
 }
 
+export interface TactileCircleButtonProps {
+  onPress: () => void;
+  size?: number;
+  variant?: "primary" | "secondary" | "neutral" | "dark";
+  disabled?: boolean;
+  children?: React.ReactNode;
+  icon?: IconName;
+  iconSize?: number;
+  accessibilityLabel: string;
+  style?: StyleProp<ViewStyle>;
+}
+
+/**
+ * TactileCircleButton:
+ * Circular 3D tactile mechanical button with anchored bevel rim and floating face.
+ */
+export function TactileCircleButton({
+  onPress,
+  size = 46,
+  variant = "primary",
+  disabled = false,
+  children,
+  icon,
+  iconSize,
+  accessibilityLabel,
+  style,
+}: TactileCircleButtonProps) {
+  const isSecondary = variant === "secondary";
+  const isNeutral = variant === "neutral";
+  const isDark = variant === "dark";
+
+  const faceBg = isSecondary
+    ? "#FFFFFF"
+    : isNeutral
+      ? "#8D8882"
+      : isDark
+        ? "#262320"
+        : "#237335";
+
+  const rimBg = isSecondary
+    ? "#C5BBAE"
+    : isNeutral
+      ? "#68645F"
+      : isDark
+        ? "#12100E"
+        : "#164B22";
+
+  const textColor = isSecondary ? "#262320" : "#FFFFFF";
+  const borderColor = isSecondary ? "#DDD5C6" : rimBg;
+  const bevel = size >= 50 ? 4 : 3;
+
+  const handlePress = () => {
+    if (disabled) return;
+    triggerHaptic("light");
+    playSound("tap");
+    onPress();
+  };
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      disabled={disabled}
+      onPress={handlePress}
+      style={({ pressed }) => [
+        {
+          width: size,
+          height: size + bevel,
+          position: "relative",
+        },
+        disabled && { opacity: 0.4 },
+        style,
+      ]}
+    >
+      {({ pressed }) => (
+        <>
+          {/* Bottom bevel rim */}
+          <View
+            style={{
+              position: "absolute",
+              width: size,
+              height: size,
+              borderRadius: size / 2,
+              backgroundColor: rimBg,
+              top: bevel,
+              left: 0,
+            }}
+          />
+
+          {/* Floating face */}
+          <View
+            style={{
+              position: "absolute",
+              width: size,
+              height: size,
+              borderRadius: size / 2,
+              backgroundColor: faceBg,
+              borderWidth: 1.5,
+              borderColor,
+              top: pressed ? bevel : 0,
+              left: 0,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {icon ? (
+              <Icon
+                name={icon}
+                size={iconSize || Math.round(size * 0.44)}
+                color={textColor}
+              />
+            ) : (
+              children
+            )}
+          </View>
+        </>
+      )}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   wrapper: {
     position: "relative",
@@ -194,3 +321,4 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 });
+

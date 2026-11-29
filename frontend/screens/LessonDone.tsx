@@ -68,34 +68,31 @@ export function LessonDone({
         <Text style={styles.headingTitle}>
           {isChapterComplete
             ? "Hoàn thành một chương học!"
-            : "Đã hoàn thành bài học"}
+            : "Đã hoàn thành bài học!"}
         </Text>
         <Text style={styles.subTitle}>
           {isChapterComplete
-            ? `Xuất sắc! Bạn đã làm chủ ${currentPlanned?.section || "chương này"}. Chuẩn bị bước sang ${nextLessonInfo?.section || "chương tiếp theo"} với các kiến thức mới.`
-            : "Một chút luyện tập ngắn sẽ giúp kiến thức vừa học in sâu và nhớ lâu hơn."}
+            ? `Xuất sắc! Bạn đã hoàn thành trọn vẹn ${currentPlanned?.section || "chương này"}. Hãy sẵn sàng cho những bài học thú vị phía trước!`
+            : "Tuyệt vời! Bạn đã hoàn thành trọn vẹn bài học này."}
         </Text>
       </View>
 
-      {/* Live Challenge / Practice Highlight Card (matching reference) */}
+      {/* Lesson Mastery & Reward Card */}
       <View style={styles.challengeCard}>
         <View style={styles.soundBadge}>
-          <Icon name="headphones" size={20} color="#27843D" />
+          <Icon name="check" size={20} color="#27843D" />
         </View>
-        <View style={{ flex: 1, gap: 3 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Text style={styles.challengeTitle}>Thử thách phản xạ</Text>
-            {earnedXp > 0 && (
-              <View style={styles.xpBadge}>
-                <Text style={styles.xpText}>+{earnedXp} XP</Text>
-              </View>
-            )}
-          </View>
-          <Text style={styles.challengeDesc}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text numberOfLines={1} style={styles.challengeTitle}>
             {activeLesson.title}
           </Text>
+          <Text style={styles.challengeDesc}>
+            Đã hoàn thành xuất sắc
+          </Text>
         </View>
-        <Icon name="chevron" size={18} color={t.muted} />
+        <View style={styles.xpBadge}>
+          <Text style={styles.xpText}>+{earnedXp || 15} XP</Text>
+        </View>
       </View>
 
       {/* Error display if generation failed */}
@@ -132,7 +129,7 @@ export function LessonDone({
         )}
 
         <TactileButton variant="neutral" onPress={onHome}>
-          ĐỂ SAU · VỀ LỘ TRÌNH
+          VỀ LỘ TRÌNH
         </TactileButton>
       </View>
     </View>

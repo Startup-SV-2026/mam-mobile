@@ -4,8 +4,8 @@ import type { StyleProp, ViewStyle } from "react-native";
 import { Icon, type IconName } from "./Icon";
 import { theme } from "../../styles/theme";
 export { theme } from "../../styles/theme";
-import { TactileButton, monoFont } from "./TactileButton";
-export { TactileButton, monoFont } from "./TactileButton";
+import { TactileButton, TactileCircleButton, monoFont } from "./TactileButton";
+export { TactileButton, TactileCircleButton, monoFont } from "./TactileButton";
 import { triggerHaptic, playSound } from "../../lib/feedback";
 
 export const ui = StyleSheet.create({

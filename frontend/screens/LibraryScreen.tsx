@@ -14,6 +14,7 @@ import { theme as t, ui } from "../components/ui/ui";
 import { totalLessons } from "../lib/curriculum";
 import { ArtChip, Scrim, SectionHeader } from "../components/ui/MamKit";
 import { TactileButton } from "../components/ui/TactileButton";
+import { MamMascot } from "../components/mascot/MamMascot";
 
 export function MamLibrary({
   courses,
@@ -107,39 +108,53 @@ export function MamLibrary({
         )}
       </View>
 
-      {/* 3. Wondering Dropdown Pill Filter Buttons */}
-      <View style={styles.filterRow}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            const nextIdx = (categories.indexOf(category) + 1) % categories.length;
-            setCategory(categories[nextIdx]);
-          }}
-          style={styles.filterPill}
-        >
-          <Text numberOfLines={1} style={styles.filterPillText}>
-            {category === "Tất cả" ? "Tất cả danh mục" : category}
-          </Text>
-          <Text style={styles.dropdownChevron}>⌄</Text>
-        </Pressable>
+      {/* 3. Category Filter Chips */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.categoryScroll}
+      >
+        {categories.map((cat) => {
+          const isSelected = cat === category;
+          return (
+            <Pressable
+              key={cat}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
+              onPress={() => setCategory(cat)}
+              style={[
+                styles.categoryChip,
+                isSelected && styles.categoryChipActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.categoryChipText,
+                  isSelected && styles.categoryChipTextActive,
+                ]}
+              >
+                {cat}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
 
-        <View style={styles.filterPill}>
-          <Text style={styles.filterPillText}>Tất cả ngôn ngữ</Text>
-          <Text style={styles.dropdownChevron}>⌄</Text>
-        </View>
-      </View>
       {filtered.length === 0 && (
         <View style={styles.emptyState}>
-          <Icon name="library" size={28} color={t.primary} />
-          <Text style={{ fontSize: 18, fontWeight: "600", color: t.ink }}>Chưa có khóa học phù hợp</Text>
-          <Text style={{ color: t.muted, textAlign: "center", lineHeight: 22 }}>Thử chủ đề khác hoặc tạo khóa học của bạn.</Text>
-          <View style={{ marginTop: 10, width: "100%", maxWidth: 220 }}>
+          <MamMascot size={76} mood="idle" interactive />
+          <Text style={styles.emptyTitle}>Chưa có khóa học phù hợp</Text>
+          <Text style={styles.emptySubtitle}>
+            Thử tìm kiếm với từ khóa khác hoặc tạo khóa học mới cho riêng bạn.
+          </Text>
+          <View style={{ marginTop: 6, width: "100%", maxWidth: 220 }}>
             <TactileButton variant="primary" size="md" onPress={onCreate}>
-              Tạo khóa học
+              TẠO KHÓA HỌC
             </TactileButton>
           </View>
         </View>
       )}
+
       {/* 4. Thịnh hành */}
       <View style={{ marginTop: 10 }}>
         <SectionHeader
@@ -171,8 +186,7 @@ export function MamLibrary({
         <SectionHeader
           icon="sparkle"
           title="Chủ đề khác"
-
-
+          chip="Mới cập nhật"
         />
       </View>
       <ScrollView
@@ -229,9 +243,54 @@ function ArtCard({
 }
 
 const styles = StyleSheet.create({
-  categoryChip: { borderRadius: 20, borderWidth: 1, borderColor: t.line, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: t.surface },
-  categoryChipActive: { backgroundColor: t.deep, borderColor: t.deep, borderRadius: 20 },
-  emptyState: { alignItems: "center", gap: 14, padding: 28, borderRadius: 24, backgroundColor: t.soft },
+  categoryScroll: {
+    gap: 8,
+    paddingVertical: 2,
+    paddingRight: 4,
+  },
+  categoryChip: {
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: t.line,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    backgroundColor: t.surface,
+  },
+  categoryChipActive: {
+    backgroundColor: t.deep,
+    borderColor: t.deep,
+  },
+  categoryChipText: {
+    fontSize: 13.5,
+    fontWeight: "500",
+    color: t.ink,
+  },
+  categoryChipTextActive: {
+    color: "#FFFFFF",
+    fontWeight: "600",
+  },
+  emptyState: {
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 32,
+    paddingHorizontal: 24,
+    borderRadius: 24,
+    backgroundColor: t.soft,
+    marginVertical: 12,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    fontWeight: "600",
+    color: t.ink,
+    textAlign: "center",
+  },
+  emptySubtitle: {
+    fontSize: 14,
+    color: t.muted,
+    textAlign: "center",
+    lineHeight: 20,
+    maxWidth: 280,
+  },
   container: {
     gap: 16,
     paddingTop: 4,
@@ -283,33 +342,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     color: t.ink,
-  },
-  filterRow: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  filterPill: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: t.surface,
-    borderRadius: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: t.line,
-  },
-  filterPillText: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: t.ink,
-    flexShrink: 1,
-  },
-  dropdownChevron: {
-    fontSize: 13,
-    color: t.muted,
-    marginLeft: 6,
   },
   horizontalCardsScroll: {
     gap: 14,

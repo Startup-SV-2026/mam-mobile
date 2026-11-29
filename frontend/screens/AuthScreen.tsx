@@ -6,7 +6,7 @@ import {
   Pressable,
   StyleSheet,
 } from "react-native";
-import { ui, theme as t, Action } from "../components/ui/ui";
+import { ui, theme as t, TactileButton } from "../components/ui/ui";
 import { MamMascot } from "../components/mascot/MamMascot";
 import {
   loginAccount,
@@ -54,7 +54,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
       <View style={styles.mascotBox}>
         <MamMascot size={88} mood="happy" interactive />
         <Text style={styles.logoText}>mầm.</Text>
-        <Text style={ui.body}>Gieo sự tò mò, gặt hái tri thức!</Text>
+        <Text style={ui.body}>Học điều bạn tò mò, mỗi ngày một chút.</Text>
       </View>
 
       <View style={[ui.card, { gap: 14, marginTop: 10 }]}>
@@ -106,7 +106,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
 
         {mode === "register" && (
           <View style={{ gap: 6 }}>
-            <Text style={ui.label}>HỌ VÀ TÊN</Text>
+            <Text style={[ui.label, { fontFamily: undefined, letterSpacing: 0.6 }]}>HỌ VÀ TÊN</Text>
             <TextInput
               style={ui.input}
               placeholder="VD: Nguyễn Văn A"
@@ -118,7 +118,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
         )}
 
         <View style={{ gap: 6 }}>
-          <Text style={ui.label}>EMAIL</Text>
+          <Text style={[ui.label, { fontFamily: undefined, letterSpacing: 0.6 }]}>EMAIL</Text>
           <TextInput
             style={ui.input}
             placeholder="email@example.com"
@@ -131,7 +131,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
         </View>
 
         <View style={{ gap: 6 }}>
-          <Text style={ui.label}>MẬT KHẨU</Text>
+          <Text style={[ui.label, { fontFamily: undefined, letterSpacing: 0.6 }]}>MẬT KHẨU</Text>
           <TextInput
             style={ui.input}
             placeholder="Ít nhất 6 ký tự"
@@ -142,19 +142,16 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
           />
         </View>
 
-        <Action
-          onPress={handleSubmit}
-          disabled={loading}
-          style={{ width: "100%", marginTop: 6 }}
-        >
-          {loading ? (
-            "VUI LÒNG ĐỢI…"
-          ) : mode === "login" ? (
-            "ĐĂNG NHẬP"
-          ) : (
-            "TẠO TÀI KHOẢN"
-          )}
-        </Action>
+        <View style={{ marginTop: 6 }}>
+          <TactileButton
+            variant="primary"
+            size="lg"
+            disabled={loading}
+            onPress={handleSubmit}
+          >
+            {loading ? "VUI LÒNG ĐỢI…" : mode === "login" ? "ĐĂNG NHẬP" : "TẠO TÀI KHOẢN"}
+          </TactileButton>
+        </View>
       </View>
     </View>
   );

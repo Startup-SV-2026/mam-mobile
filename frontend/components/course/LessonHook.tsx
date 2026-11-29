@@ -41,7 +41,7 @@ export function LessonHook({ lesson, courseTitle }: LessonHookProps) {
         </View>
 
         <Text style={s.hintBottom}>
-          Chạm "Tiếp tục" bên dưới để tìm câu trả lời →
+          Cùng khám phá câu trả lời ngay sau đây →
         </Text>
       </View>
     </View>

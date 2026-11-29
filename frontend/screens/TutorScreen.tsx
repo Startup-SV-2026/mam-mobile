@@ -14,6 +14,8 @@ import {
 } from "react-native";
 import { theme as t } from "../styles/theme";
 import type { Lesson } from "../types/course";
+import { IconButton, TactileCircleButton, monoFont } from "../components/ui/ui";
+import { triggerHaptic, playSound } from "../lib/feedback";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -103,14 +105,7 @@ export function Tutor({
             <Text style={s.title}>Hỏi Mầm</Text>
             <Text style={s.caption}>{lesson.title}</Text>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Đóng gia sư"
-            onPress={onClose}
-            style={s.close}
-          >
-            <Text style={{ fontSize: 24, color: t.ink, fontWeight: "600" }}>×</Text>
-          </Pressable>
+          <IconButton name="close" label="Đóng gia sư" onPress={onClose} />
         </View>
 
         <ScrollView
@@ -130,8 +125,7 @@ export function Tutor({
             />
             <Text style={s.title}>Bạn cần giải thích gì?</Text>
             <Text style={s.body}>
-              Mình có thể giải thích bài học, đưa ví dụ hoặc giúp bạn tự kiểm
-              tra.
+              Mầm có thể giải thích lại khái niệm, đưa ra ví dụ thực tế hoặc cùng bạn ôn luyện.
             </Text>
           </View>
 
@@ -141,15 +135,26 @@ export function Tutor({
               "Cho mình một ví dụ thực tế",
               "Đặt một câu hỏi để mình tự kiểm tra",
             ].map((q) => (
-              <Pressable
-                accessibilityRole="button"
-                key={q}
-                disabled={busy}
-                onPress={() => ask(q)}
-                style={s.suggestion}
-              >
-                <Text style={s.body}>{q} ↗</Text>
-              </Pressable>
+              <View key={q} style={s.suggestionContainer}>
+                <View style={s.suggestionRim} />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={q}
+                  disabled={busy}
+                  onPress={() => {
+                    triggerHaptic("light");
+                    playSound("tap");
+                    ask(q);
+                  }}
+                  style={({ pressed }) => [
+                    s.suggestionFace,
+                    { top: pressed ? 3.5 : 0 },
+                  ]}
+                >
+                  <Text style={s.suggestionText}>{q}</Text>
+                  <Text style={s.suggestionArrow}>↗</Text>
+                </Pressable>
+              </View>
             ))}
 
           {messages.map((m, i) => (
@@ -185,15 +190,15 @@ export function Tutor({
             keyboardAppearance="light"
             style={s.input}
           />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Gửi câu hỏi"
+          <TactileCircleButton
+            size={46}
+            variant="dark"
             disabled={busy || !question.trim()}
+            accessibilityLabel="Gửi câu hỏi"
             onPress={() => ask()}
-            style={[s.send, (busy || !question.trim()) && { opacity: 0.4 }]}
           >
-            <Text style={{ color: t.onPrimary, fontSize: 22, fontWeight: "700" }}>↑</Text>
-          </Pressable>
+            <Text style={{ color: "#FFFFFF", fontSize: 20, fontWeight: "800" }}>↑</Text>
+          </TactileCircleButton>
         </View>
 
         <Text style={s.note}>
@@ -225,14 +230,6 @@ const s = StyleSheet.create({
   },
   title: { fontSize: 20, fontWeight: "700", color: t.ink, letterSpacing: -0.3 },
   caption: { fontSize: 12, color: t.muted, marginTop: 2, fontWeight: "500" },
-  close: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: t.soft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   conversation: {
     padding: 20,
     gap: 12,
@@ -244,17 +241,46 @@ const s = StyleSheet.create({
     gap: 8,
   },
   body: { fontSize: 14, lineHeight: 22, color: t.muted, textAlign: "center" },
-  suggestion: {
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    borderWidth: 1,
-    borderColor: t.line,
-    borderRadius: 20,
-    backgroundColor: t.surface,
-    shadowColor: t.shadow,
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
-    elevation: 1,
+  suggestionContainer: {
+    position: "relative",
+    height: 52,
+    marginBottom: 4,
+  },
+  suggestionRim: {
+    position: "absolute",
+    top: 3.5,
+    left: 0,
+    right: 0,
+    height: 48,
+    borderRadius: 18,
+    backgroundColor: "#C5BBAE",
+  },
+  suggestionFace: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    height: 48,
+    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1.5,
+    borderColor: "#DDD5C6",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+  },
+  suggestionText: {
+    fontSize: 14,
+    color: t.ink,
+    fontWeight: "500",
+    flex: 1,
+  },
+  suggestionArrow: {
+    fontFamily: monoFont,
+    fontSize: 15,
+    fontWeight: "700",
+    color: t.accent,
+    marginLeft: 8,
   },
   bubble: {
     backgroundColor: t.surface,
@@ -280,6 +306,7 @@ const s = StyleSheet.create({
   error: { color: t.danger, fontSize: 13, lineHeight: 20, padding: 12 },
   composer: {
     flexDirection: "row",
+    alignItems: "center",
     gap: 10,
     paddingHorizontal: 16,
     paddingVertical: 14,
@@ -299,24 +326,11 @@ const s = StyleSheet.create({
     borderColor: t.line,
     fontSize: 15,
   },
-  send: {
-    backgroundColor: t.deep,
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "flex-end",
-    shadowColor: t.deep,
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 2,
-  },
   note: {
-    fontSize: 11,
-    color: t.muted,
+    fontSize: 12,
+    color: "#8A8175",
     textAlign: "center",
-    paddingBottom: 8,
-    paddingTop: 4,
+    paddingBottom: 10,
+    paddingTop: 6,
   },
 });
