@@ -6,6 +6,7 @@ import { theme } from "../../styles/theme";
 export { theme } from "../../styles/theme";
 import { TactileButton, monoFont } from "./TactileButton";
 export { TactileButton, monoFont } from "./TactileButton";
+import { triggerHaptic, playSound } from "../../lib/feedback";
 
 export const ui = StyleSheet.create({
   title: {
@@ -98,30 +99,50 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        width: 38,
-        height: 38,
-        borderRadius: 19,
-        backgroundColor: selected ? theme.soft : pressed ? theme.soft : theme.surface,
-        borderWidth: 1.5,
-        borderColor: selected ? theme.primary : theme.line,
-        alignItems: "center",
-        justifyContent: "center",
-        shadowColor: theme.shadow,
-        shadowOpacity: 0.04,
-        shadowRadius: 6,
-        shadowOffset: { width: 0, height: 2 },
-        elevation: 1,
-        transform: pressed ? [{ scale: 0.95 }] : [],
-      })}
+      onPress={() => {
+        triggerHaptic("light");
+        playSound("tap");
+        onPress();
+      }}
+      style={{ width: 40, height: 42, position: "relative" }}
     >
-      <Icon
-        name={name}
-        filled={selected}
-        size={17}
-        color={selected ? theme.primary : theme.ink}
-      />
+      {({ pressed }) => (
+        <>
+          <View
+            style={{
+              position: "absolute",
+              top: 3.5,
+              left: 0,
+              right: 0,
+              height: 38,
+              borderRadius: 19,
+              backgroundColor: selected ? "#1E5F34" : "#C8BEAF",
+            }}
+          />
+          <View
+            style={{
+              position: "absolute",
+              top: pressed ? 3.5 : 0,
+              left: 0,
+              right: 0,
+              height: 38,
+              borderRadius: 19,
+              backgroundColor: selected ? theme.selected : "#FFFFFF",
+              borderWidth: 1.5,
+              borderColor: selected ? theme.primary : "#DDD5C6",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Icon
+              name={name}
+              filled={selected}
+              size={17}
+              color={selected ? theme.primary : theme.ink}
+            />
+          </View>
+        </>
+      )}
     </Pressable>
   );
 }

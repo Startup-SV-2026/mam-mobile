@@ -13,6 +13,7 @@ import { Icon } from "../components/ui/Icon";
 import { theme as t, ui } from "../components/ui/ui";
 import { totalLessons } from "../lib/curriculum";
 import { ArtChip, Scrim, SectionHeader } from "../components/ui/MamKit";
+import { TactileButton } from "../components/ui/TactileButton";
 
 export function MamLibrary({
   courses,
@@ -132,9 +133,11 @@ export function MamLibrary({
           <Icon name="library" size={28} color={t.primary} />
           <Text style={{ fontSize: 18, fontWeight: "600", color: t.ink }}>Chưa có khóa học phù hợp</Text>
           <Text style={{ color: t.muted, textAlign: "center", lineHeight: 22 }}>Thử chủ đề khác hoặc tạo khóa học của bạn.</Text>
-          <Pressable accessibilityRole="button" onPress={onCreate} style={styles.categoryChipActive}>
-            <Text style={{ color: t.onPrimary, padding: 14, fontWeight: "600" }}>Tạo khóa học</Text>
-          </Pressable>
+          <View style={{ marginTop: 10, width: "100%", maxWidth: 220 }}>
+            <TactileButton variant="primary" size="md" onPress={onCreate}>
+              Tạo khóa học
+            </TactileButton>
+          </View>
         </View>
       )}
       {/* 4. Thịnh hành */}
@@ -143,7 +146,8 @@ export function MamLibrary({
           icon="trend"
           title={tab === "mine" ? "Khóa của tôi" : "Khám phá khóa học"}
           chip={`${filtered.length} khóa`}
-
+          action="Tạo khóa học"
+          onAction={onCreate}
         />
       </View>
       <ScrollView

@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Icon, type IconName } from "./Icon";
 import { theme as t } from "../../styles/theme";
+import { triggerHaptic, playSound } from "../../lib/feedback";
 
 export const monoFont = Platform.select({
   ios: "Menlo",
@@ -17,14 +18,15 @@ export const monoFont = Platform.select({
   default: "ui-monospace, SFMono-Regular, Menlo, monospace",
 });
 
-interface TactileButtonProps {
+export interface TactileButtonProps {
   children: React.ReactNode;
   onPress: () => void;
   variant?: "primary" | "secondary" | "neutral";
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
   disabled?: boolean;
   icon?: IconName;
   arrow?: boolean;
+  mono?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -41,6 +43,7 @@ export function TactileButton({
   disabled = false,
   icon,
   arrow = false,
+  mono = true,
   style,
 }: TactileButtonProps) {
   const isSecondary = variant === "secondary";
@@ -48,32 +51,39 @@ export function TactileButton({
 
   // Colors:
   // Primary: Mầm green face with darker green bevel rim
-  // Secondary: Clean white face with warm beige bevel rim
-  // Neutral: Warm clay grey face with darker grey bevel rim (like image 2)
+  // Secondary: Clean white face with warm beige bevel rim (matches image exactly)
+  // Neutral: Warm clay grey face with darker grey bevel rim
   const faceBg = isSecondary
     ? "#FFFFFF"
     : isNeutral
       ? "#8D8882"
-      : t.primary;
+      : "#237335";
 
   const rimBg = isSecondary
-    ? "#C8BEAF"
+    ? "#C5BBAE"
     : isNeutral
       ? "#68645F"
-      : t.primaryEdge;
+      : "#164B22";
 
-  const textColor = isSecondary ? t.ink : "#FFFFFF";
+  const textColor = isSecondary ? "#262320" : "#FFFFFF";
   const borderColor = isSecondary ? "#DDD5C6" : rimBg;
 
-  const height = size === "lg" ? 50 : 40;
-  const borderRadius = size === "lg" ? 16 : 13;
-  const bevel = 4;
+  const height = size === "lg" ? 52 : size === "md" ? 42 : 34;
+  const borderRadius = size === "lg" ? 18 : size === "md" ? 15 : 12;
+  const bevel = size === "sm" ? 3 : 4;
+
+  const handlePress = () => {
+    if (disabled) return;
+    triggerHaptic("light");
+    playSound("tap");
+    onPress();
+  };
 
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
-      onPress={onPress}
+      onPress={handlePress}
       style={({ pressed }) => [
         styles.wrapper,
         { height: height + bevel },
@@ -96,7 +106,7 @@ export function TactileButton({
             ]}
           />
 
-          {/* Top face that depresses when pressed */}
+          {/* Top face that mechanically depresses when pressed */}
           <View
             style={[
               styles.face,
@@ -123,7 +133,7 @@ export function TactileButton({
               <View style={{ marginRight: 6 }}>
                 <Icon
                   name={icon}
-                  size={size === "lg" ? 17 : 15}
+                  size={size === "lg" ? 17 : 14}
                   color={textColor}
                 />
               </View>
@@ -132,14 +142,18 @@ export function TactileButton({
               numberOfLines={1}
               style={[
                 styles.label,
+                mono && {
+                  fontFamily: monoFont,
+                  letterSpacing: size === "lg" ? 1.6 : 1.3,
+                  fontWeight: "800",
+                },
                 {
                   color: textColor,
-                  fontSize: size === "lg" ? 14 : 12,
-                  letterSpacing: size === "lg" ? 0.5 : 0.3,
+                  fontSize: size === "lg" ? 14 : size === "md" ? 12.5 : 11,
                 },
               ]}
             >
-              {typeof children === "string"
+              {typeof children === "string" && mono
                 ? children.toLocaleUpperCase("vi")
                 : children}
             </Text>
@@ -168,8 +182,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 18,
-    borderWidth: 1,
+    paddingHorizontal: 16,
+    borderWidth: 1.5,
   },
   arrowText: {
     fontSize: 14,
