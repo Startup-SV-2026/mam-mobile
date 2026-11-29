@@ -327,10 +327,10 @@ const s = StyleSheet.create({
     fontSize: 15,
   },
   note: {
-    fontSize: 11,
-    color: t.muted,
+    fontSize: 12,
+    color: "#8A8175",
     textAlign: "center",
-    paddingBottom: 8,
-    paddingTop: 4,
+    paddingBottom: 10,
+    paddingTop: 6,
   },
 });

@@ -124,10 +124,10 @@ export function LessonContent({
               </Text>
               <Text style={styles.copilotSub}>
                 {pageIndex % 3 === 0
-                  ? "Chạm để hỏi nhanh Gia sư Mầm AI"
+                  ? "Hỏi nhanh Gia sư Mầm"
                   : pageIndex % 3 === 1
-                    ? "Nhờ Mầm AI phân tích tình huống"
-                    : "Phản biện đa chiều cùng Mầm AI"}
+                    ? "Nhờ Mầm phân tích tình huống"
+                    : "Đào sâu cùng Mầm"}
               </Text>
             </View>
           </View>
@@ -422,23 +422,23 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   copilotTitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: "600",
     color: "#231B15",
   },
   copilotSub: {
-    fontSize: 11.5,
+    fontSize: 12,
     color: "#787268",
-    lineHeight: 15,
+    lineHeight: 16,
   },
   copilotAction: {
-    paddingVertical: 5,
-    paddingHorizontal: 11,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
     borderRadius: 999,
     backgroundColor: "#231B15",
   },
   copilotActionText: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: "600",
     color: "#FAF8F3",
   },

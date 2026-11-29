@@ -104,14 +104,15 @@ export function OneSentenceView({
             size="lg"
             onPress={onTestYourself}
           >
-            Làm trắc nghiệm ôn tập
+            LÀM TRẮC NGHIỆM ÔN TẬP
           </TactileButton>
           <TactileButton
             variant="secondary"
             size="md"
+            arrow
             onPress={onReadFull}
           >
-            Đọc bài học đầy đủ →
+            ĐỌC BÀI HỌC ĐẦY ĐỦ
           </TactileButton>
         </View>
       </View>
@@ -186,14 +187,15 @@ export function TakeawaysView({
             size="lg"
             onPress={onTestYourself}
           >
-            Làm trắc nghiệm ôn tập
+            LÀM TRẮC NGHIỆM ÔN TẬP
           </TactileButton>
           <TactileButton
             variant="secondary"
             size="md"
+            arrow
             onPress={onReadFull}
           >
-            Đọc bài học đầy đủ →
+            ĐỌC BÀI HỌC ĐẦY ĐỦ
           </TactileButton>
         </View>
       </View>

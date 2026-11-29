@@ -30,7 +30,7 @@ export function Scrim({ height = "60%" }: { height?: number | `${number}%` }) {
   );
 }
 
-/** 3D tactile monospace button, e.g. "LỘ TRÌNH", "XEM TẤT CẢ" (matching Wondering EDIT/SHARE buttons). */
+/** 3D tactile button, e.g. "LỘ TRÌNH", "XEM TẤT CẢ". */
 export function MonoButton({
   label,
   onPress,
@@ -131,10 +131,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   monoText: {
-    fontFamily: monoFont,
-    fontSize: 11.5,
-    letterSpacing: 1.8,
-    fontWeight: "800",
+    fontSize: 12,
+    letterSpacing: 0.6,
+    fontWeight: "700",
     color: "#262320",
   },
   header: {

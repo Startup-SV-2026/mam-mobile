@@ -68,7 +68,7 @@ export function Review({
         </View>
         <Text style={styles.title}>Ôn tập kiến thức</Text>
         <Text style={styles.subtitle}>
-          Củng cố trí nhớ dài hạn bằng các câu hỏi ngắn theo chu kỳ tối ưu não bộ.
+          Củng cố trí nhớ dài hạn qua các câu hỏi ngắn mỗi ngày.
         </Text>
       </View>
 

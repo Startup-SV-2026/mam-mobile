@@ -14,7 +14,7 @@ import {
   View,
 } from "react-native";
 import Svg, { Line, Path, Polyline } from "react-native-svg";
-import { Action, theme as t, ui } from "../components/ui/ui";
+import { Action, theme as t, ui, TactileButton } from "../components/ui/ui";
 import { triggerHaptic, playSound } from "../lib/feedback";
 import {
   COURSE_LEVELS,
@@ -276,9 +276,9 @@ export function CourseBuilder({
             </Text>
           </View>
         </View>
-        <Action secondary onPress={b.stop}>
-          Dừng tạo
-        </Action>
+        <TactileButton variant="secondary" size="md" onPress={b.stop}>
+          DỪNG TẠO
+        </TactileButton>
       </View>
     );
 
@@ -308,7 +308,7 @@ export function CourseBuilder({
             </Pressable>
           </View>
 
-          {/* Gợi ý chủ đề dạng Editorial Cards (chuẩn Wondering) */}
+          {/* Gợi ý chủ đề dạng Editorial Cards */}
           <View style={{ gap: 12 }}>
             <View style={styles.suggestionsHeader}>
               <View style={styles.suggestionsTitleRow}>
@@ -496,14 +496,16 @@ export function CourseBuilder({
 
               {/* Action button to confirm multiple selections */}
               {selectedOptions.length > 0 && (
-                <Action
-                  icon="arrow"
+                <TactileButton
+                  variant="primary"
+                  size="md"
+                  arrow
                   onPress={handleConfirmSelectedOptions}
                 >
                   {selectedOptions.length === 1
-                    ? "Tiếp tục với lựa chọn này"
-                    : `Tiếp tục (${selectedOptions.length} lựa chọn)`}
-                </Action>
+                    ? "TIẾP TỤC VỚI LỰA CHỌN NÀY"
+                    : `TIẾP TỤC (${selectedOptions.length} LỰA CHỌN)`}
+                </TactileButton>
               )}
 
               {/* Helper text or fallback */}
@@ -621,7 +623,9 @@ export function CourseBuilder({
                 )}
               </View>
 
-              <Action
+              <TactileButton
+                variant="primary"
+                size="lg"
                 icon="sparkle"
                 disabled={waiting || !isCourseBrief(b.brief)}
                 onPress={() => {
@@ -629,8 +633,8 @@ export function CourseBuilder({
                   void b.create();
                 }}
               >
-                Tạo khóa học
-              </Action>
+                TẠO KHÓA HỌC
+              </TactileButton>
             </View>
           )}
 
@@ -644,15 +648,16 @@ export function CourseBuilder({
                 {b.error}
               </Text>
               {b.canRetry && !waiting && (
-                <Action
-                  secondary
+                <TactileButton
+                  variant="secondary"
+                  size="md"
                   onPress={() => {
                     void b.retry();
                     onChange();
                   }}
                 >
-                  Thử lại
-                </Action>
+                  THỬ LẠI
+                </TactileButton>
               )}
             </View>
           ) : null}
@@ -761,14 +766,14 @@ export function CourseBuilder({
             </Pressable>
 
             <View style={{ flex: 1 }}>
-              <Action
+              <TactileButton
                 size="md"
-                icon="arrow"
+                arrow
                 disabled={!b.input.trim() && !attachedSource}
                 onPress={handleSubmitWithSource}
               >
-                {b.turns.length ? "Gửi câu trả lời" : "Bắt đầu"}
-              </Action>
+                {b.turns.length ? "GỬI TRẢ LỜI" : "BẮT ĐẦU"}
+              </TactileButton>
             </View>
           </View>
         </View>

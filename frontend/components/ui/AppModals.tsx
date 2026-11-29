@@ -208,7 +208,7 @@ export function NotesModal({
             textAlignVertical="top"
             style={[ui.input, { minHeight: 180, lineHeight: 25 }]}
           />
-          <Text style={[ui.label, { fontSize: 10 }]}>
+          <Text style={[ui.label, { fontSize: 10.5, letterSpacing: 0.6, fontFamily: undefined }]}>
             TỰ ĐỘNG LƯU TRÊN THIẾT BỊ
           </Text>
           <TactileButton arrow onPress={onClose}>
@@ -243,7 +243,7 @@ export function ResetConfirmModal({
           xóa.
         </Text>
         <View style={{ gap: 10, marginTop: 4 }}>
-          <TactileButton onPress={onConfirm}>
+          <TactileButton variant="danger" onPress={onConfirm}>
             XÓA DỮ LIỆU
           </TactileButton>
           <TactileButton variant="secondary" onPress={onCancel}>
@@ -309,11 +309,10 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   eyebrowText: {
-    fontFamily: monoFont,
-    fontSize: 10.5,
-    fontWeight: "800",
+    fontSize: 11,
+    fontWeight: "700",
     color: t.accent,
-    letterSpacing: 1.2,
+    letterSpacing: 0.6,
   },
   doneBadge: {
     flexDirection: "row",
@@ -325,11 +324,10 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   doneBadgeText: {
-    fontFamily: monoFont,
-    fontSize: 9.5,
-    fontWeight: "800",
+    fontSize: 10,
+    fontWeight: "700",
     color: "#216E33",
-    letterSpacing: 0.6,
+    letterSpacing: 0.4,
   },
   lessonTitle: {
     fontSize: 21,

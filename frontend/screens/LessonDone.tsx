@@ -72,8 +72,8 @@ export function LessonDone({
         </Text>
         <Text style={styles.subTitle}>
           {isChapterComplete
-            ? `Xuất sắc! Bạn đã làm chủ trọn vẹn ${currentPlanned?.section || "chương này"}. Hãy sẵn sàng cho những kiến thức mới phía trước!`
-            : "Tuyệt vời! Bạn vừa nạp thêm một lượng tri thức mới vào hành trang của mình."}
+            ? `Xuất sắc! Bạn đã hoàn thành trọn vẹn ${currentPlanned?.section || "chương này"}. Hãy sẵn sàng cho những bài học thú vị phía trước!`
+            : "Tuyệt vời! Bạn đã hoàn thành trọn vẹn bài học này."}
         </Text>
       </View>
 
