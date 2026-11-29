@@ -23,12 +23,15 @@ export function LessonHook({ lesson, courseTitle }: LessonHookProps) {
   return (
     <View style={s.container}>
       <View style={s.centerCard}>
-        <View style={s.iconWrapper}>
-          <Icon name="sparkle" size={24} color={t.accent} />
+        <View style={s.topTag}>
+          <Icon name="sprout" size={13} color={t.accent} />
+          <Text style={s.topTagText}>KHỞI ĐỘNG SUY NGHĨ</Text>
         </View>
 
+        <Text style={s.quoteMark}>“</Text>
+
         <Text style={s.quoteText}>
-          "{quoteText.replace(/^["'“]|["'”]$/g, "")}"
+          {quoteText.replace(/^["'“]|["'”]$/g, "")}
         </Text>
 
         <View style={s.metaRow}>
@@ -36,6 +39,10 @@ export function LessonHook({ lesson, courseTitle }: LessonHookProps) {
           <Text style={s.label}>{label}</Text>
           <View style={s.line} />
         </View>
+
+        <Text style={s.hintBottom}>
+          Chạm "Tiếp tục" bên dưới để tìm câu trả lời →
+        </Text>
       </View>
     </View>
   );
@@ -57,55 +64,82 @@ function extractProvocativeHook(lesson: Lesson): string {
 
 const s = StyleSheet.create({
   container: {
-    minHeight: 440,
+    minHeight: 460,
     justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 48,
+    paddingHorizontal: 20,
+    paddingVertical: 40,
   },
   centerCard: {
     width: "100%",
     maxWidth: 420,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     paddingVertical: 36,
-  },
-  iconWrapper: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "#F4EFE6",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 24,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: "#E6DFD3",
+    borderColor: "rgba(226, 217, 204, 0.6)",
+    shadowColor: t.shadow,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.04,
+    shadowRadius: 16,
+    elevation: 2,
+  },
+  topTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(39, 132, 61, 0.08)",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 10,
+    gap: 5,
+    marginBottom: 16,
+  },
+  topTagText: {
+    fontSize: 10.5,
+    fontWeight: "700",
+    color: t.accent,
+    letterSpacing: 0.8,
+  },
+  quoteMark: {
+    fontSize: 48,
+    lineHeight: 48,
+    fontFamily: "Georgia",
+    color: t.accent,
+    opacity: 0.35,
+    marginBottom: -16,
   },
   quoteText: {
-    fontSize: 25,
-    lineHeight: 38,
+    fontSize: 23,
+    lineHeight: 35,
     fontWeight: "700",
     color: "#231B15",
     textAlign: "center",
     letterSpacing: -0.4,
-    marginBottom: 28,
+    marginBottom: 24,
   },
   metaRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+    marginBottom: 20,
   },
   line: {
     width: 24,
     height: 1,
-    backgroundColor: "#D9D0C3",
+    backgroundColor: "#E2D9CC",
   },
   label: {
     fontSize: 12.5,
     fontWeight: "600",
-    color: "#8A7F70",
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
+    color: "#787268",
+  },
+  hintBottom: {
+    fontSize: 12,
+    color: t.muted,
+    fontStyle: "italic",
+    textAlign: "center",
   },
 });

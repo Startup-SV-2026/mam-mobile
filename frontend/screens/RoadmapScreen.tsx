@@ -20,8 +20,8 @@ interface MamRoadmapProps {
   generation: { busy: boolean; error: string; retry: () => void };
 }
 
-// X-offset mapping for natural zigzag path like Wondering
-const ZIGZAG_OFFSETS = [0, 24, 44, 20, -10, 16, 38, 8, -12, 28];
+// Gentle zigzag path matching Wondering app
+const ZIGZAG_OFFSETS = [0, 16, 28, 14, -8, 10, 22, 6, -6, 16];
 
 export function MamRoadmap({
   course,
@@ -69,18 +69,18 @@ export function MamRoadmap({
           style={[ui.row, { gap: 6, alignItems: "center", marginBottom: 12, paddingVertical: 4 }]}
         >
           <Icon name="back" size={18} color={t.accent} />
-          <Text style={{ fontSize: 13, fontWeight: "600", color: t.accent }}>Trang chủ</Text>
+          <Text style={{ fontSize: 13.5, fontWeight: "600", color: t.accent }}>Trang chủ</Text>
         </Pressable>
       )}
 
-      {/* 1. Course Hero Card (Khung thẻ khóa học với 3D Art & Podcast) */}
+      {/* 1. Course Hero Card (Bo góc 22px chuẩn Wondering) */}
       <View style={styles.courseHeroCard}>
         <View style={styles.artBox}>
           <CourseArt
             id={course.id}
             title={course.title}
             category={course.category}
-            size={76}
+            size={68}
           />
         </View>
         <View style={styles.heroInfo}>
@@ -100,7 +100,7 @@ export function MamRoadmap({
             onPress={onPodcast}
             style={styles.podcastButton}
           >
-            <Icon name="headphones" size={18} color={t.muted} />
+            <Icon name="headphones" size={17} color={t.muted} />
             <Text style={styles.podcastLabel}>Podcast</Text>
           </Pressable>
         </View>
@@ -115,21 +115,26 @@ export function MamRoadmap({
         </Pressable>
       </View>
 
-      {/* 2. Chapter / Section Card */}
+      {/* 2. Chapter / Section Card (Bo góc 20px, font chuẩn Wondering) */}
       {sections.map((section, sIdx) => {
         const sectionLessonsDone = section.items.filter(
           ({ index }) => completed[`${course.id}:${index}`],
         ).length;
 
+        // Clean up redundant "Chương 1 · Chương 1:" prefix to match Wondering's clean format
+        const cleanSectionTitle = section.title
+          .replace(/^chương\s+\d+\s*[·:–-]\s*/iu, "")
+          .replace(/^chương\s+\d+\s*[·:–-]\s*/iu, "")
+          .trim();
+        const displayTitle = `${sIdx + 1}. ${cleanSectionTitle || section.title}`;
+
         return (
           <View key={sIdx} style={styles.sectionContainer}>
             {/* Section Header Card with Notes action icon */}
             <View style={styles.sectionCard}>
-              <View style={{ flex: 1, paddingVertical: 16, paddingHorizontal: 20 }}>
-                <Text style={styles.sectionNumberTitle}>
-                  { /^chương\s+\d+/iu.test(section.title.trim())
-                    ? section.title
-                    : `${sIdx + 1}. ${section.title}` }
+              <View style={{ flex: 1, paddingVertical: 14, paddingHorizontal: 18 }}>
+                <Text numberOfLines={2} style={styles.sectionNumberTitle}>
+                  {displayTitle}
                 </Text>
                 <Text style={styles.sectionSubtitle}>
                   {sectionLessonsDone}/{section.items.length} bài hoàn thành
@@ -141,7 +146,7 @@ export function MamRoadmap({
                 onPress={onNotes}
                 style={styles.notesIconButton}
               >
-                <Icon name="notes" size={21} color={t.muted} />
+                <Icon name="notes" size={20} color={t.muted} />
               </Pressable>
             </View>
 
@@ -187,11 +192,11 @@ export function MamRoadmap({
                         ]}
                       >
                         {preparing ? (
-                          <MamMascot size={36} mood="thinking" />
+                          <MamMascot size={34} mood="thinking" />
                         ) : state === "done" ? (
-                          <Icon name="check" size={24} color={t.nodeDoneCheck} />
+                          <Icon name="check" size={22} color={t.nodeDoneCheck} />
                         ) : state === "locked" ? (
-                          <Icon name="lock" size={18} color={t.muted} />
+                          <Icon name="lock" size={17} color={t.muted} />
                         ) : (
                           <Text style={styles.nodeNumber}>{entry.number}</Text>
                         )}
@@ -213,6 +218,19 @@ export function MamRoadmap({
                       >
                         {entry.title}
                       </Text>
+                      {state === "locked" ? (
+                        <Text style={styles.nodeSubTitle}>
+                          Hoàn thành bài trước để mở
+                        </Text>
+                      ) : state === "current" ? (
+                        <Text style={[styles.nodeSubTitle, { color: t.accent, fontWeight: "600" }]}>
+                          Đang học · Chạm để tiếp tục
+                        </Text>
+                      ) : (
+                        <Text style={styles.nodeSubTitle}>
+                          Đã hoàn thành
+                        </Text>
+                      )}
                     </Pressable>
                   </View>
                 );
@@ -222,13 +240,13 @@ export function MamRoadmap({
         );
       })}
 
-      <View style={{ height: 90 }} />
+      <View style={{ height: 110 }} />
     </View>
   );
 }
 
-const NODE = 62;
-const RIM = 6;
+const NODE = 58;
+const RIM = 5;
 
 const styles = StyleSheet.create({
   container: {
@@ -238,22 +256,22 @@ const styles = StyleSheet.create({
   courseHeroCard: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 18,
-    borderRadius: 28,
-    borderWidth: 1.5,
+    padding: 16,
+    borderRadius: 22,
+    borderWidth: 1.2,
     borderColor: t.line,
     backgroundColor: t.surface,
-    gap: 16,
+    gap: 14,
     shadowColor: t.shadow,
-    shadowOpacity: 0.05,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
     elevation: 2,
   },
   artBox: {
-    width: 72,
-    height: 72,
-    borderRadius: 18,
+    width: 68,
+    height: 68,
+    borderRadius: 16,
     overflow: "hidden",
     borderWidth: 1,
     borderColor: t.line,
@@ -261,24 +279,24 @@ const styles = StyleSheet.create({
   },
   heroInfo: {
     flex: 1,
-    gap: 10,
+    gap: 8,
   },
   heroTitle: {
-    fontSize: 17,
-    fontWeight: "600",
+    fontSize: 16.5,
+    fontWeight: "700",
     color: t.ink,
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
     flexShrink: 1,
   },
   podcastButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
+    gap: 6,
     alignSelf: "flex-start",
   },
   podcastLabel: {
-    fontSize: 14,
-    fontWeight: "500",
+    fontSize: 13.5,
+    fontWeight: "600",
     color: t.muted,
   },
   moreButton: {
@@ -288,52 +306,53 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   sectionContainer: {
-    gap: 22,
+    gap: 20,
   },
   sectionCard: {
     flexDirection: "row",
     alignItems: "stretch",
-    borderRadius: 24,
-    borderWidth: 1.5,
+    borderRadius: 20,
+    borderWidth: 1.2,
     borderColor: t.line,
     backgroundColor: t.surface,
     overflow: "hidden",
     shadowColor: t.shadow,
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.03,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
     elevation: 1,
   },
   sectionNumberTitle: {
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
     color: t.ink,
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
+    lineHeight: 22,
   },
   sectionSubtitle: {
     fontSize: 13,
+    fontWeight: "500",
     color: t.muted,
-    marginTop: 4,
+    marginTop: 3,
   },
   notesIconButton: {
-    width: 64,
+    width: 56,
     alignItems: "center",
     justifyContent: "center",
     borderLeftWidth: 1,
     borderColor: t.line,
   },
   pathTree: {
-    gap: 22,
-    paddingVertical: 8,
+    gap: 20,
+    paddingVertical: 6,
     alignItems: "center",
   },
   nodeRow: {
     flexDirection: "row",
     alignItems: "center",
-    width: "78%",
-    gap: 18,
+    width: "86%",
+    gap: 16,
   },
-  // Tactile disc: a darker rim sits RIM px below the face
   nodeWrap: {
     width: NODE,
     height: NODE + RIM,
@@ -359,7 +378,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   nodeNumber: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "700",
     color: "#FFFFFF",
   },
@@ -367,9 +386,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   nodeTitle: {
-    fontSize: 16,
-    fontWeight: "500",
+    fontSize: 15.5,
+    fontWeight: "600",
     color: t.ink,
-    lineHeight: 23,
+    lineHeight: 21,
+    letterSpacing: -0.2,
+  },
+  nodeSubTitle: {
+    fontSize: 12,
+    color: t.muted,
+    marginTop: 2,
+    lineHeight: 16,
   },
 });

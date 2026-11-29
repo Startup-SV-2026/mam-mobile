@@ -15,7 +15,6 @@ import { theme as t, ui } from "../components/ui/ui";
 import { totalLessons } from "../lib/curriculum";
 import { currentStreak } from "../lib/learning";
 import { ArtChip, Scrim, SectionHeader } from "../components/ui/MamKit";
-import { TactileButton } from "../components/ui/TactileButton";
 
 interface MamHomeDashboardProps {
   user: UserProfile | null;
@@ -46,148 +45,178 @@ export function MamHomeDashboard({
   onCreateCourse,
   onOpenGoals,
 }: MamHomeDashboardProps) {
-  // Vietnamese given name is the last word (e.g. "Nguyễn An" -> "An")
+  // Vietnamese given name
   const userName = user?.name?.trim()
     ? user.name.trim().split(/\s+/).pop()
     : "bạn";
+
   const completedLessons = activeCourse.lessons.filter(
     (_, i) => completed[`${activeCourse.id}:${i}`],
   ).length;
   const total = totalLessons(activeCourse);
   const percent = total > 0 ? Math.round((completedLessons / total) * 100) : 0;
 
-  // Next lesson title
+  // Next lesson
   const nextLessonIndex = activeCourse.lessons.findIndex(
     (_, i) => !completed[`${activeCourse.id}:${i}`],
   );
   const currentLessonIdx = nextLessonIndex >= 0 ? nextLessonIndex : 0;
   const currentLessonTitle =
     activeCourse.lessons[currentLessonIdx]?.title || "Khám phá bài học";
+  const isFinished = completedLessons === total && total > 0;
 
-  // Categories
-  const categories = [
-    { id: "all", name: "Tất cả", icon: "sparkle" },
-    { id: "business", name: "Tài chính", icon: "brain" },
-    { id: "science", name: "Khoa học", icon: "lightning" },
-    { id: "arts", name: "Triết học", icon: "library" },
-  ];
+  // Format today's date in natural Vietnamese (e.g. "Thứ bảy, 28 tháng 11")
+  const today = new Date();
+  const dayName = today.toLocaleDateString("vi-VN", { weekday: "long" });
+  const formattedDay = dayName.charAt(0).toUpperCase() + dayName.slice(1);
+  const dateFormatted = `${formattedDay}, ${today.getDate()} tháng ${today.getMonth() + 1}`;
 
   // Other suggested courses
   const otherCourses = courses.filter((c) => c.id !== activeCourse.id);
 
   return (
     <View style={styles.container}>
-      {/* 1. Header greeting & mascot */}
-      <View style={styles.greetingCard}>
-        <View style={{ flex: 1, gap: 4 }}>
-          <View style={styles.pillBadge}>
-            <Icon name="sprout" size={14} color={t.accent} />
-            <Text style={styles.pillBadgeText}>HÔM NAY</Text>
+      {/* 1. EDITORIAL HEADER: Khoáng đạt, không đóng khung hộp thô cứng */}
+      <View style={styles.editorialGreeting}>
+        {/* Date line & Quick Stats */}
+        <View style={styles.topMetaRow}>
+          <Text style={styles.dateLineText}>{dateFormatted}</Text>
+
+          <View style={styles.pillStatsRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Mục tiêu chuỗi ngày"
+              onPress={onOpenGoals}
+              style={styles.pillStatBadge}
+            >
+              <Icon name="flame" size={13} color="#C05621" />
+              <Text style={styles.pillStatText}>
+                {currentStreak(streak, lastStudy)} ngày
+              </Text>
+            </Pressable>
+
+            <View style={styles.pillStatBadge}>
+              <Icon name="star" size={13} color="#B7791F" />
+              <Text style={styles.pillStatText}>{xp} XP</Text>
+            </View>
           </View>
-          <Text style={styles.greetingTitle}>Chào {userName}.</Text>
-          <Text style={styles.greetingSubtitle}>
-            Tiếp tục bài đang học hoặc chọn một chủ đề mới.
-          </Text>
         </View>
-        <MamMascot size={72} mood="happy" />
+
+        {/* Headline & Mascot companion */}
+        <View style={styles.headlineRow}>
+          <View style={{ flex: 1, paddingRight: 8 }}>
+            <Text style={styles.greetingTitle}>
+              Hôm nay bạn muốn{"\n"}tìm hiểu gì, {userName}?
+            </Text>
+            <Text style={styles.greetingSubtitle}>
+              Mỗi ngày một mầm nhỏ tri thức đâm chồi.
+            </Text>
+          </View>
+          <View style={styles.mascotWrapper}>
+            <MamMascot size={66} mood="happy" interactive />
+          </View>
+        </View>
       </View>
 
-      {/* 2. Today's summary stats row */}
-      <View style={styles.statsRow}>
+      {/* 2. DAILY FEATURED STORY CARD: Phong cách tạp chí tri thức hiện đại */}
+      <View style={styles.heroSectionHeader}>
+        <View style={styles.sectionTitleRow}>
+          <Icon name="sprout" size={16} color={t.accent} />
+          <Text style={styles.sectionLabel}>Bài học dành cho bạn</Text>
+        </View>
         <Pressable
           accessibilityRole="button"
-          onPress={onOpenGoals}
-          style={styles.statItem}
+          onPress={() => onContinueCourse(activeCourse)}
+          hitSlop={8}
         >
-          <View style={styles.statIconBadge}>
-            <Icon name="flame" size={20} color="#D97706" />
-          </View>
-          <View>
-            <Text style={styles.statVal}>
-              {currentStreak(streak, lastStudy)} ngày
-            </Text>
-            <Text style={styles.statLabel}>Chuỗi học tập</Text>
-          </View>
+          <Text style={styles.sectionActionText}>Lộ trình khóa học ▶</Text>
         </Pressable>
-
-        <View style={styles.statItem}>
-          <View style={[styles.statIconBadge, { backgroundColor: "#FFF8E7" }]}>
-            <Icon name="star" size={20} color="#CA8A04" />
-          </View>
-          <View>
-            <Text style={styles.statVal}>{xp} XP</Text>
-            <Text style={styles.statLabel}>Điểm tích lũy</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* 3. Continue Learning Hero Card */}
-      <View style={{ marginBottom: 14 }}>
-        <SectionHeader
-          icon="sprout"
-          title="Đang học"
-          action="Lộ trình"
-          onAction={() => onContinueCourse(activeCourse)}
-        />
       </View>
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Tiếp tục khóa học: ${activeCourse.title}`}
+        accessibilityLabel={`Bắt đầu bài học: ${currentLessonTitle}`}
         onPress={() => onContinueCourse(activeCourse)}
-        style={styles.heroCourseCard}
+        style={({ pressed }) => [
+          styles.heroCard,
+          pressed && { opacity: 0.96, transform: [{ scale: 0.995 }] },
+        ]}
       >
+        {/* Artwork Header */}
         <View style={styles.heroArtwork}>
-          <CourseArt id={activeCourse.id} title={activeCourse.title} category={activeCourse.category} />
-          <View style={styles.heroArtChip}><ArtChip label={activeCourse.category} /></View>
-        </View>
-        <View style={{ paddingHorizontal: 18, paddingTop: 18 }}>
-          <Text numberOfLines={2} style={styles.heroTitle}>{activeCourse.title}</Text>
-          <Text numberOfLines={2} style={styles.heroSubtitle}>
-            {completedLessons === total ? "Đã hoàn thành khóa học" : `Bài ${currentLessonIdx + 1}: ${currentLessonTitle}`}
-          </Text>
-        {/* Progress Bar */}
-        <View style={styles.progressBarBg}>
-          <View style={[styles.progressBarFill, { width: `${percent}%` }]} />
-        </View>
-
-        {/* CTA Button */}
-        <View style={styles.heroFooter}>
-          <Text style={styles.lessonsCountText}>
-            {completedLessons}/{total} bài học đã hoàn thành
-          </Text>
-          <View style={{ width: 145 }}>
-            <TactileButton
-              variant="primary"
-              size="md"
-              arrow
-              onPress={() => onContinueCourse(activeCourse)}
-            >
-              {completedLessons === total ? "Xem lại" : "Học tiếp"}
-            </TactileButton>
+          <CourseArt
+            id={activeCourse.id}
+            title={activeCourse.title}
+            category={activeCourse.category}
+          />
+          <View style={styles.heroArtChip}>
+            <ArtChip label={activeCourse.category} />
           </View>
         </View>
+
+        {/* Content Body */}
+        <View style={styles.heroBody}>
+          <View style={styles.lessonMetaRow}>
+            <Text style={styles.lessonMetaTag}>
+              {isFinished
+                ? "Đã hoàn thành"
+                : `Bài ${currentLessonIdx + 1}/${total} · 3 phút đọc`}
+            </Text>
+          </View>
+
+          <Text numberOfLines={2} style={styles.heroTitle}>
+            {currentLessonTitle}
+          </Text>
+
+          <Text numberOfLines={1} style={styles.heroCourseSub}>
+            Thuộc khóa: {activeCourse.title}
+          </Text>
+
+          {/* Minimalist Progress Track */}
+          <View style={styles.progressContainer}>
+            <View style={styles.progressBarTrack}>
+              <View
+                style={[
+                  styles.progressBarFill,
+                  { width: `${isFinished ? 100 : percent}%` },
+                ]}
+              />
+            </View>
+            <View style={styles.progressLabelRow}>
+              <Text style={styles.progressLabelText}>
+                Tiến độ: {completedLessons}/{total} bài học
+              </Text>
+              <Text style={styles.progressPercentText}>{percent}%</Text>
+            </View>
+          </View>
+
+          {/* High-End Tactile Action Button */}
+          <View style={styles.ctaButton}>
+            <Text style={styles.ctaButtonText}>
+              {isFinished ? "Xem lại bài học" : "Bắt đầu học ngay"}
+            </Text>
+            <Text style={styles.ctaButtonArrow}>→</Text>
+          </View>
         </View>
       </Pressable>
 
-      {/* 4. Suggestions */}
-      <View style={{ marginTop: 30, marginBottom: 14 }}>
+      {/* 3. SUGGESTIONS SECTION: Khoá học gợi ý */}
+      <View style={{ marginTop: 32, marginBottom: 14 }}>
         <SectionHeader
           icon="sparkle"
-          title="Gợi ý"
-          chip="Cho bạn"
+          title="Chủ đề tuyển chọn"
+          chip="Gợi ý"
           action="Xem tất cả"
           onAction={onExplore}
         />
       </View>
 
-      {/* Horizontal Carousel of other courses */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.horizontalScroll}
       >
-        {otherCourses.slice(0, 5).map((c) => {
+        {otherCourses.slice(0, 6).map((c) => {
           const cCompleted = c.lessons.filter(
             (_, i) => completed[`${c.id}:${i}`],
           ).length;
@@ -206,7 +235,11 @@ export function MamHomeDashboard({
               <View style={styles.suggestionTop}>
                 <ArtChip
                   icon={cCompleted > 0 ? "check" : "notes"}
-                  label={cCompleted > 0 ? `${cCompleted}/${cTotal} bài` : `${cTotal} bài`}
+                  label={
+                    cCompleted > 0
+                      ? `${cCompleted}/${cTotal} bài`
+                      : `${cTotal} bài`
+                  }
                 />
               </View>
               <View style={styles.suggestionBottom}>
@@ -219,17 +252,20 @@ export function MamHomeDashboard({
           );
         })}
 
-        {/* Add Course Card */}
+        {/* Add Course Card with AI */}
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Tạo khóa học mới với AI"
           onPress={onCreateCourse}
           style={styles.createCourseCard}
         >
           <View style={styles.createIconCircle}>
-            <Icon name="sparkle" size={26} color={t.accent} />
+            <Icon name="sparkle" size={24} color={t.accent} />
           </View>
           <Text style={styles.createCardTitle}>Tạo khóa mới</Text>
-          <Text style={styles.createCardSub}>Học bất cứ chủ đề nào bạn thích với AI</Text>
+          <Text style={styles.createCardSub}>
+            Học bất kỳ chủ đề nào bạn tò mò cùng AI
+          </Text>
         </Pressable>
       </ScrollView>
     </View>
@@ -237,162 +273,209 @@ export function MamHomeDashboard({
 }
 
 const styles = StyleSheet.create({
-  heroArtwork: { height: 190, backgroundColor: t.soft },
-  heroArtChip: { position: "absolute", top: 14, left: 14 },
   container: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
     paddingTop: 8,
-    paddingBottom: 24,
-  },
-  greetingCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: t.surface,
-    borderRadius: 24,
-    padding: 22,
-    marginBottom: 14,
-    borderWidth: 1.5,
-    borderColor: t.line,
+    paddingBottom: 32,
   },
 
-  pillBadge: {
+  // 1. Editorial Greeting
+  editorialGreeting: {
+    marginBottom: 24,
+    paddingTop: 4,
+  },
+  topMetaRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  dateLineText: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: t.muted,
+  },
+  pillStatsRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: t.selected,
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10,
-    gap: 5,
-    marginBottom: 8,
+    gap: 8,
   },
-
-  pillBadgeText: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: t.accent,
+  pillStatBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(226, 217, 204, 0.45)",
+    paddingHorizontal: 9,
+    paddingVertical: 4.5,
+    borderRadius: 12,
+    gap: 4,
   },
-  greetingTitle: {
-    fontSize: 24,
+  pillStatText: {
+    fontSize: 11.5,
     fontWeight: "600",
     color: t.ink,
-    letterSpacing: -0.5,
   },
-
-  greetingSubtitle: {
-    fontSize: 13,
-    color: t.muted,
-    lineHeight: 18,
-    marginTop: 2,
-  },
-  statsRow: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 24,
-  },
-  statItem: {
-    flex: 1,
+  headlineRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: t.line,
-    backgroundColor: t.surface,
+    justifyContent: "space-between",
   },
-  statIconBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: "#FDF2E9",
+  greetingTitle: {
+    fontSize: 25,
+    fontWeight: "700",
+    color: t.ink,
+    lineHeight: 32,
+    letterSpacing: -0.6,
+  },
+  greetingSubtitle: {
+    fontSize: 13.5,
+    color: t.muted,
+    lineHeight: 19,
+    marginTop: 4,
+  },
+  mascotWrapper: {
+    width: 68,
+    height: 68,
     alignItems: "center",
     justifyContent: "center",
   },
 
-  statVal: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: t.ink,
+  // 2. Hero Section Header & Card
+  heroSectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+    paddingHorizontal: 2,
   },
-  statLabel: {
-    fontSize: 11,
+  sectionTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  sectionLabel: {
+    fontSize: 13.5,
+    fontWeight: "600",
+    color: t.accent,
+  },
+  sectionActionText: {
+    fontSize: 12.5,
+    fontWeight: "600",
     color: t.muted,
-    marginTop: 1,
   },
-  heroCourseCard: {
-    backgroundColor: t.surface,
-    borderRadius: 26,
-    paddingBottom: 20,
+  heroCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
     overflow: "hidden",
-    borderWidth: 1.5,
-    borderColor: t.line,
+    borderWidth: 1,
+    borderColor: "rgba(226, 217, 204, 0.6)",
     shadowColor: t.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    elevation: 1,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.05,
+    shadowRadius: 16,
+    elevation: 3,
+  },
+  heroArtwork: {
+    height: 180,
+    backgroundColor: t.soft,
+    position: "relative",
+  },
+  heroArtChip: {
+    position: "absolute",
+    top: 14,
+    left: 14,
+  },
+  heroBody: {
+    padding: 20,
+  },
+  lessonMetaRow: {
+    marginBottom: 6,
+  },
+  lessonMetaTag: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: t.accent,
   },
   heroTitle: {
-    fontSize: 23,
+    fontSize: 22,
     fontWeight: "700",
     color: t.ink,
-    lineHeight: 29,
-    letterSpacing: -0.2,
+    lineHeight: 28,
+    letterSpacing: -0.4,
   },
-  heroSubtitle: {
+  heroCourseSub: {
     fontSize: 13,
     color: t.muted,
-    marginTop: 2,
+    marginTop: 5,
   },
-  progressBarBg: {
-    height: 6,
-    backgroundColor: t.soft,
-    borderRadius: 3,
+  progressContainer: {
+    marginTop: 16,
+    marginBottom: 18,
+  },
+  progressBarTrack: {
+    height: 5,
+    backgroundColor: "#EFECE6",
+    borderRadius: 2.5,
     overflow: "hidden",
-    marginVertical: 14,
+    marginBottom: 6,
   },
   progressBarFill: {
     height: "100%",
     backgroundColor: t.accent,
-    borderRadius: 3,
+    borderRadius: 2.5,
   },
-  heroFooter: {
+  progressLabelRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: 2,
   },
-  lessonsCountText: {
-    fontSize: 12,
+  progressLabelText: {
+    fontSize: 11.5,
     color: t.muted,
   },
-  continueButton: {
+  progressPercentText: {
+    fontSize: 11.5,
+    fontWeight: "600",
+    color: t.ink,
+  },
+  ctaButton: {
+    backgroundColor: "#1D472B",
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: t.deep,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 14,
-    gap: 7,
+    justifyContent: "center",
+    gap: 8,
+    shadowColor: "#1D472B",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  continueButtonText: {
-    fontSize: 13,
-    fontWeight: "600",
+  ctaButtonText: {
+    fontSize: 15,
+    fontWeight: "700",
     color: "#FFFFFF",
+    letterSpacing: -0.2,
   },
+  ctaButtonArrow: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#86BC64",
+  },
+
+  // 3. Suggestions Carousel
   horizontalScroll: {
     gap: 14,
-    paddingRight: 16,
-    paddingBottom: 4,
+    paddingRight: 18,
+    paddingBottom: 6,
   },
   suggestionCard: {
-    width: 236,
-    height: 168,
-    borderRadius: 22,
+    width: 224,
+    height: 160,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: t.line,
+    borderColor: "rgba(226, 217, 204, 0.7)",
     overflow: "hidden",
     backgroundColor: t.soft,
   },
@@ -403,50 +486,46 @@ const styles = StyleSheet.create({
   },
   suggestionBottom: {
     position: "absolute",
-    left: 14,
-    right: 14,
+    left: 12,
+    right: 12,
     bottom: 12,
-    gap: 3,
+    gap: 2,
   },
   suggestionCategory: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: "rgba(255,255,255,0.8)",
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
+    fontSize: 11,
+    fontWeight: "500",
+    color: "rgba(255,255,255,0.9)",
   },
   suggestionTitle: {
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: "600",
     color: "#FFFFFF",
-    lineHeight: 20,
+    lineHeight: 19,
   },
   createCourseCard: {
-    width: 168,
-    height: 168,
-    backgroundColor: t.surface,
-    borderRadius: 22,
+    width: 160,
+    height: 160,
+    backgroundColor: "rgba(255,255,255,0.6)",
+    borderRadius: 20,
     borderWidth: 1.5,
     borderColor: t.line,
     borderStyle: "dashed",
-    padding: 16,
+    padding: 14,
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
   },
-
   createIconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: t.selected,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,
   },
-
   createCardTitle: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: "700",
     color: t.ink,
     textAlign: "center",
