@@ -3,6 +3,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Icon, type IconName } from "./Icon";
 import { theme as t } from "./ui";
+import { triggerHaptic, playSound } from "../../lib/feedback";
 
 // Shared Wondering-style building blocks, tinted for Mầm.
 
@@ -40,13 +41,17 @@ export function MonoButton({
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
+      onPress={() => {
+        triggerHaptic("light");
+        playSound("tap");
+        onPress?.();
+      }}
       style={styles.monoWrap}
     >
       {({ pressed }) => (
         <>
           <View style={styles.monoRim} />
-          <View style={[styles.monoFace, { top: pressed ? 3 : 0 }]}>
+          <View style={[styles.monoFace, { top: pressed ? 3.5 : 0 }]}>
             <Text style={styles.monoText}>{label.toLocaleUpperCase("vi")}</Text>
           </View>
         </>
@@ -104,33 +109,33 @@ const styles = StyleSheet.create({
   },
   monoWrap: {
     position: "relative",
-    height: 35,
+    height: 38,
   },
   monoRim: {
     position: "absolute",
     left: 0,
     right: 0,
-    top: 3,
-    height: 32,
-    backgroundColor: "#C8BEAF",
-    borderRadius: 10,
+    top: 3.5,
+    height: 34,
+    backgroundColor: "#C5BBAE",
+    borderRadius: 14,
   },
   monoFace: {
     paddingVertical: 7,
-    paddingHorizontal: 13,
+    paddingHorizontal: 15,
     backgroundColor: "#FFFFFF",
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: 14,
+    borderWidth: 1.5,
     borderColor: "#DDD5C6",
     alignItems: "center",
     justifyContent: "center",
   },
   monoText: {
     fontFamily: monoFont,
-    fontSize: 11,
-    letterSpacing: 1.4,
-    fontWeight: "700",
-    color: t.ink,
+    fontSize: 11.5,
+    letterSpacing: 1.8,
+    fontWeight: "800",
+    color: "#262320",
   },
   header: {
     flexDirection: "row",

@@ -49,6 +49,12 @@ import {
   NotesModal,
   ResetConfirmModal,
 } from "../components/ui/AppModals";
+import {
+  LessonDepthPill,
+  OneSentenceView,
+  TakeawaysView,
+  type ReadingMode,
+} from "../components/course/LessonDepthSelector";
 
 export default function App() {
   const podcast = usePodcast();
@@ -96,6 +102,7 @@ export default function App() {
   const [aiStatusFrom, setAIStatusFrom] = useState<Screen>("profile");
   const [confirmReset, setConfirmReset] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [readingMode, setReadingMode] = useState<ReadingMode>("full");
   const scrollRef = useRef<ScrollView>(null);
 
   const courses = useMemo(
@@ -136,6 +143,7 @@ export default function App() {
     setSelectedLesson(null);
     setLessonIndex(index);
     setPageIndex(0);
+    setReadingMode("full");
     setAnswer(null);
     setChecked(false);
     go("lesson");
@@ -263,15 +271,26 @@ export default function App() {
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
           {reading ? (
-            <ReaderHeader
-              screen={screen}
-              pageIndex={pageIndex}
-              totalPages={totalReaderPages}
-              isSaved={saved.includes(pageKey)}
-              onClose={() => go("home")}
-              onOpenNotes={() => setNotesOpen(true)}
-              onToggleSave={() => toggleSaved(pageKey)}
-            />
+            <>
+              <ReaderHeader
+                screen={screen}
+                pageIndex={pageIndex}
+                totalPages={totalReaderPages}
+                isSaved={saved.includes(pageKey)}
+                onClose={() => go("home")}
+                onOpenNotes={() => setNotesOpen(true)}
+                onToggleSave={() => toggleSaved(pageKey)}
+              />
+              {screen === "lesson" && (
+                <LessonDepthPill
+                  mode={readingMode}
+                  onChangeMode={(m) => {
+                    setReadingMode(m);
+                    scrollRef.current?.scrollTo({ y: 0, animated: false });
+                  }}
+                />
+              )}
+            </>
           ) : (
             <MamHeader
               screen={screen}
@@ -382,8 +401,42 @@ export default function App() {
               />
             )}
 
-            {screen === "lesson" &&
-              (pageIndex === 0 ? (
+            {screen === "lesson" && (
+              readingMode === "sentence" ? (
+                <OneSentenceView
+                  lesson={activeLesson}
+                  courseTitle={course.title}
+                  onReadFull={() => {
+                    setReadingMode("full");
+                    scrollRef.current?.scrollTo({ y: 0, animated: false });
+                  }}
+                  onTestYourself={() => {
+                    setReadingMode("full");
+                    go("quiz");
+                  }}
+                  onAskTutor={(q) => {
+                    setTutorQuestion(q);
+                    setTutorOpen(true);
+                  }}
+                />
+              ) : readingMode === "takeaways" ? (
+                <TakeawaysView
+                  lesson={activeLesson}
+                  courseTitle={course.title}
+                  onReadFull={() => {
+                    setReadingMode("full");
+                    scrollRef.current?.scrollTo({ y: 0, animated: false });
+                  }}
+                  onTestYourself={() => {
+                    setReadingMode("full");
+                    go("quiz");
+                  }}
+                  onAskTutor={(q) => {
+                    setTutorQuestion(q);
+                    setTutorOpen(true);
+                  }}
+                />
+              ) : pageIndex === 0 ? (
                 <LessonHook
                   lesson={activeLesson}
                   courseTitle={course.title}
@@ -405,7 +458,8 @@ export default function App() {
                     setTutorOpen(true);
                   }}
                 />
-              ))}
+              )
+            )}
 
             {screen === "quiz" && (
               <QuizContent
@@ -523,7 +577,7 @@ export default function App() {
             )}
           </ScrollView>
 
-          {reading && (
+          {reading && (screen !== "lesson" || readingMode === "full") && (
             <View style={s.readerFooter}>
               {screen === "lesson" ? (
                 <>
@@ -565,8 +619,8 @@ export default function App() {
                         }}
                       >
                         {pageIndex === totalReaderPages - 1
-                          ? "TỰ KIỂM TRA"
-                          : "TIẾP TỤC"}
+                          ? "Tự kiểm tra"
+                          : "Tiếp tục"}
                       </TactileButton>
                     </View>
                   </View>
@@ -601,9 +655,9 @@ export default function App() {
                 >
                   {checked
                     ? isCorrect
-                      ? "HOÀN THÀNH BÀI HỌC"
-                      : "THỬ LẠI"
-                    : "KIỂM TRA ĐÁP ÁN"}
+                      ? "Hoàn thành bài học"
+                      : "Thử lại"
+                    : "Kiểm tra đáp án"}
                 </TactileButton>
               )}
             </View>

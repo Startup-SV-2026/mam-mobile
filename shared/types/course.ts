@@ -103,6 +103,8 @@ export interface Lesson {
   illustrationPlan?: IllustrationPlan;
   illustration?: { id: string };
   sampleIllustration?: "space" | "tran-1" | "tran-2" | "tran-3";
+  oneSentence?: string;
+  takeaways?: string[];
   title: string;
   subtitle: string;
   minutes: number;

@@ -14,7 +14,8 @@ import { MamMascot } from "../components/mascot/MamMascot";
 import { theme as t, ui } from "../components/ui/ui";
 import { totalLessons } from "../lib/curriculum";
 import { currentStreak } from "../lib/learning";
-import { ArtChip, Scrim, SectionHeader } from "../components/ui/MamKit";
+import { ArtChip, Scrim, SectionHeader, MonoButton } from "../components/ui/MamKit";
+import { TactileButton } from "../components/ui/TactileButton";
 
 interface MamHomeDashboardProps {
   user: UserProfile | null;
@@ -124,13 +125,10 @@ export function MamHomeDashboard({
           <Icon name="sprout" size={16} color={t.accent} />
           <Text style={styles.sectionLabel}>Bài học dành cho bạn</Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
+        <MonoButton
+          label="Lộ trình ▶"
           onPress={() => onContinueCourse(activeCourse)}
-          hitSlop={8}
-        >
-          <Text style={styles.sectionActionText}>Lộ trình khóa học ▶</Text>
-        </Pressable>
+        />
       </View>
 
       <Pressable
@@ -191,12 +189,14 @@ export function MamHomeDashboard({
           </View>
 
           {/* High-End Tactile Action Button */}
-          <View style={styles.ctaButton}>
-            <Text style={styles.ctaButtonText}>
-              {isFinished ? "Xem lại bài học" : "Bắt đầu học ngay"}
-            </Text>
-            <Text style={styles.ctaButtonArrow}>→</Text>
-          </View>
+          <TactileButton
+            variant="primary"
+            size="lg"
+            arrow
+            onPress={() => onContinueCourse(activeCourse)}
+          >
+            {isFinished ? "Xem lại bài học" : "Bắt đầu học ngay"}
+          </TactileButton>
         </View>
       </Pressable>
 

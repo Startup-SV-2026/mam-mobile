@@ -4,7 +4,8 @@ import type { Course, Progress } from "../types/course";
 import { plannedLessons, totalLessons } from "../lib/curriculum";
 import { CourseArt } from "../components/course/CourseArt";
 import { Icon } from "../components/ui/Icon";
-import { theme as t, ui } from "../components/ui/ui";
+import { theme as t, ui, IconButton } from "../components/ui/ui";
+import { MonoButton } from "../components/ui/MamKit";
 import { lessonState } from "../lib/roadmap";
 import { MamMascot } from "../components/mascot/MamMascot";
 
@@ -63,14 +64,9 @@ export function MamRoadmap({
   return (
     <View style={styles.container}>
       {onBack && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onBack}
-          style={[ui.row, { gap: 6, alignItems: "center", marginBottom: 12, paddingVertical: 4 }]}
-        >
-          <Icon name="back" size={18} color={t.accent} />
-          <Text style={{ fontSize: 13.5, fontWeight: "600", color: t.accent }}>Trang chủ</Text>
-        </Pressable>
+        <View style={{ marginBottom: 12, alignSelf: "flex-start" }}>
+          <MonoButton label="← Trang chủ" onPress={onBack} />
+        </View>
       )}
 
       {/* 1. Course Hero Card (Bo góc 22px chuẩn Wondering) */}
@@ -95,24 +91,12 @@ export function MamRoadmap({
             <Text style={{ fontSize: 12, color: t.muted, lineHeight: 12 }}>{"⌃\n⌄"}</Text>
           </Pressable>
 
-          <Pressable
-            accessibilityRole="button"
-            onPress={onPodcast}
-            style={styles.podcastButton}
-          >
-            <Icon name="headphones" size={17} color={t.muted} />
-            <Text style={styles.podcastLabel}>Podcast</Text>
-          </Pressable>
+          <View style={{ marginTop: 4 }}>
+            <MonoButton label="Podcast 🎧" onPress={onPodcast} />
+          </View>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={onTutor}
-          accessibilityLabel="Tùy chọn khóa học"
-          style={styles.moreButton}
-        >
-          <Icon name="more" size={20} color={t.muted} />
-        </Pressable>
+        <IconButton name="more" label="Tùy chọn khóa học" onPress={onTutor} />
       </View>
 
       {/* 2. Chapter / Section Card (Bo góc 20px, font chuẩn Wondering) */}
@@ -140,14 +124,9 @@ export function MamRoadmap({
                   {sectionLessonsDone}/{section.items.length} bài hoàn thành
                 </Text>
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Ghi chú chương"
-                onPress={onNotes}
-                style={styles.notesIconButton}
-              >
-                <Icon name="notes" size={20} color={t.muted} />
-              </Pressable>
+              <View style={{ padding: 12, justifyContent: "center" }}>
+                <IconButton name="notes" label="Ghi chú chương" onPress={onNotes} />
+              </View>
             </View>
 
             {/* 3. Zigzag Vertical Node Path */}

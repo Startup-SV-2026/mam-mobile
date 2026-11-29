@@ -182,9 +182,10 @@ export function QuizContent({
                 playSound("tap");
                 onSelectAnswer(i);
               }}
-              style={[
+              style={({ pressed }) => [
                 styles.option,
                 isSelected && styles.optionSelected,
+                pressed && { transform: [{ translateY: 3 }], borderBottomWidth: 1.5 },
               ]}
             >
               <View
