@@ -125,8 +125,7 @@ export function Tutor({
             />
             <Text style={s.title}>Bạn cần giải thích gì?</Text>
             <Text style={s.body}>
-              Mình có thể giải thích bài học, đưa ví dụ hoặc giúp bạn tự kiểm
-              tra.
+              Mầm có thể giải thích lại khái niệm, đưa ra ví dụ thực tế hoặc cùng bạn ôn luyện.
             </Text>
           </View>
 

@@ -167,7 +167,7 @@ export function MamHomeDashboard({
           </Text>
 
           <Text numberOfLines={1} style={styles.heroCourseSub}>
-            Thuộc khóa: {activeCourse.title}
+            Khóa học: {activeCourse.title}
           </Text>
 
           {/* Minimalist Progress Track */}
@@ -182,7 +182,7 @@ export function MamHomeDashboard({
             </View>
             <View style={styles.progressLabelRow}>
               <Text style={styles.progressLabelText}>
-                Tiến độ: {completedLessons}/{total} bài học
+                {completedLessons}/{total} bài đã học
               </Text>
               <Text style={styles.progressPercentText}>{percent}%</Text>
             </View>
@@ -195,7 +195,7 @@ export function MamHomeDashboard({
             arrow
             onPress={() => onContinueCourse(activeCourse)}
           >
-            {isFinished ? "Xem lại bài học" : "Bắt đầu học ngay"}
+            {isFinished ? "XEM LẠI BÀI HỌC" : "BẮT ĐẦU HỌC NGAY"}
           </TactileButton>
         </View>
       </Pressable>

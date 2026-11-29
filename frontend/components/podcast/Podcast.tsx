@@ -53,7 +53,7 @@ export function Podcast({
               <Icon name="headphones" color={t.onPrimary} size={28} />
             </View>
             <View style={{ flex: 1, gap: 5 }}>
-              <Text style={ui.label}>BÀI GIẢNG</Text>
+              <Text style={[ui.label, { letterSpacing: 0.8, fontFamily: undefined }]}>BÀI GIẢNG</Text>
               <Text
                 style={{
                   fontSize: 21,
@@ -183,13 +183,14 @@ export function Podcast({
               </TactileButton>
             </View>
           </View>
-          <Action
-            secondary
+          <TactileButton
+            variant="secondary"
+            size="md"
             icon="notes"
             onPress={() => onRead(e.courseId, e.lessonIndex)}
           >
-            Đọc bài học
-          </Action>
+            ĐỌC BÀI HỌC
+          </TactileButton>
         </View>
       )}
       {p.error ? (
@@ -201,15 +202,15 @@ export function Podcast({
             {p.error}
           </Text>
           {e && (
-            <Action secondary onPress={() => void p.load(e)}>
-              Thử lại
-            </Action>
+            <TactileButton variant="secondary" size="sm" onPress={() => void p.load(e)}>
+              THỬ LẠI
+            </TactileButton>
           )}
         </View>
       ) : null}
       {transcript && e && (
         <View style={{ gap: 16 }}>
-          <Text style={[ui.title, { fontSize: 22 }]}>Bản đọc</Text>
+          <Text style={[ui.title, { fontSize: 20 }]}>Bản đọc</Text>
           {e.segments.map((s, i) => (
             <View
               key={i}
@@ -235,7 +236,7 @@ export function Podcast({
           ))}
         </View>
       )}
-      <Text style={[ui.title, { fontSize: 22 }]}>Chọn khóa học</Text>
+      <Text style={[ui.title, { fontSize: 20 }]}>Chọn khóa học</Text>
       <View style={[ui.row, { flexWrap: "wrap", gap: 8 }]}>
         {courses.map((c) => (
           <Pressable
@@ -246,12 +247,23 @@ export function Podcast({
             style={[
               ui.input,
               {
-                padding: 11,
+                paddingHorizontal: 14,
+                paddingVertical: 9,
+                borderRadius: 16,
                 backgroundColor: c.id === course.id ? t.selected : t.surface,
+                borderColor: c.id === course.id ? t.primary : t.line,
               },
             ]}
           >
-            <Text style={{ fontSize: 13, color: t.ink }}>{c.title}</Text>
+            <Text
+              style={{
+                fontSize: 13,
+                fontWeight: c.id === course.id ? "600" : "400",
+                color: c.id === course.id ? t.primary : t.ink,
+              }}
+            >
+              {c.title}
+            </Text>
           </Pressable>
         ))}
       </View>
