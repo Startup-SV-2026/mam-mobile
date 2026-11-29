@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { triggerHaptic, playSound } from "../../lib/feedback";
-import { theme } from "../../styles/theme";
 import { monoFont } from "../ui/TactileButton";
+import { Icon } from "../ui/Icon";
+import { MonoButton } from "../ui/MamKit";
 
 export type SelfCheckVariant = "flip" | "contrast" | "poll";
 
@@ -21,86 +22,54 @@ export interface SelfCheckCardProps {
 interface ThemeConfig {
   name: string;
   badgeLabel: string;
-  cardBg: string;
-  cardBorder: string;
   accent: string;
   badgeBg: string;
-  buttonBorder: string;
-  buttonText: string;
+  badgeBorder: string;
   buttonActionText: string;
-  answerBg: string;
-  answerBorder: string;
   answerLabel: string;
-  answerLabelColor: string;
-  mistakeBg: string;
-  mistakeBorder: string;
   mistakeLabel: string;
-  mistakeLabelColor: string;
   iconType: "sprout" | "balance" | "spark";
 }
+
+const INK = "#231B15";
+const CARD_BG = "#FDFBF5";
+const CARD_BORDER = "rgba(35, 27, 21, 0.13)";
 
 const THEMES: ThemeConfig[] = [
   // 0: Mầm Botanical Green - Tươi mát, chiêm nghiệm tự nhiên (Trang 0, 3, 6...)
   {
     name: "botanical",
     badgeLabel: "GÓC SUY NGẪM",
-    cardBg: "#F5FAF7",
-    cardBorder: "#DCEEE2",
     accent: "#27843D",
     badgeBg: "rgba(39, 132, 61, 0.08)",
-    buttonBorder: "rgba(39, 132, 61, 0.3)",
-    buttonText: "#216E33",
+    badgeBorder: "rgba(39, 132, 61, 0.22)",
     buttonActionText: "Xem góc nhìn & lời giải",
-    answerBg: "#FFFFFF",
-    answerBorder: "#D2E8DA",
     answerLabel: "LỜI GIẢI",
-    answerLabelColor: "#216E33",
-    mistakeBg: "#FDF8F5",
-    mistakeBorder: "#F4DED8",
     mistakeLabel: "ĐIỂM DỄ NHẦM LẪN",
-    mistakeLabelColor: "#A33924",
     iconType: "sprout",
   },
   // 1: Warm Terracotta - Trầm ấm, đối chiếu tư duy & phá vỡ lối mòn (Trang 1, 4, 7...)
   {
     name: "terracotta",
     badgeLabel: "ĐỔI GÓC NHÌN",
-    cardBg: "#FAF5F2",
-    cardBorder: "#EEDCD7",
-    accent: "#A33924",
-    badgeBg: "rgba(163, 57, 36, 0.08)",
-    buttonBorder: "rgba(163, 57, 36, 0.3)",
-    buttonText: "#8E2F1C",
+    accent: "#C05621",
+    badgeBg: "rgba(192, 86, 33, 0.08)",
+    badgeBorder: "rgba(192, 86, 33, 0.22)",
     buttonActionText: "Khám phá chiều sâu vấn đề",
-    answerBg: "#FFFFFF",
-    answerBorder: "#F2D8D2",
     answerLabel: "GÓC NHÌN MỞ KHÓA",
-    answerLabelColor: "#8E2F1C",
-    mistakeBg: "#FFF8F6",
-    mistakeBorder: "#F7DBD4",
     mistakeLabel: "LỐI MÒN QUEN THUỘC",
-    mistakeLabelColor: "#A33924",
     iconType: "balance",
   },
   // 2: Nordic Slate Blue - Trầm tĩnh, tự vấn & đúc kết bản thân (Trang 2, 5, 8...)
   {
     name: "slate",
     badgeLabel: "TỰ VẤN BẢN THÂN",
-    cardBg: "#F1F5F9",
-    cardBorder: "#D2E0EB",
     accent: "#2A5C82",
     badgeBg: "rgba(42, 92, 130, 0.08)",
-    buttonBorder: "rgba(42, 92, 130, 0.3)",
-    buttonText: "#224A6A",
+    badgeBorder: "rgba(42, 92, 130, 0.22)",
     buttonActionText: "Mở khóa đúc kết bài học",
-    answerBg: "#FFFFFF",
-    answerBorder: "#C8DBE8",
-    answerLabel: "ĐÚC KẾT BÀN GIAO",
-    answerLabelColor: "#224A6A",
-    mistakeBg: "#FDF7F5",
-    mistakeBorder: "#F2DDD6",
+    answerLabel: "ĐÚC KẾT BÀI HỌC",
     mistakeLabel: "CẠM BẪY CẦN TRÁNH",
-    mistakeLabelColor: "#A33924",
     iconType: "spark",
   },
 ];
@@ -159,7 +128,7 @@ export function SelfCheckCard({
 
   if (!selfCheck?.question) return null;
 
-  // Luân chuyển 3 phong cách theo trang để phá bỏ sự đơn điệu 1 màu
+  // Luân chuyển 3 phong cách theo trang để tinh tế thay đổi góc nhìn
   const themeIndex =
     typeof forcedVariant === "string"
       ? forcedVariant === "contrast"
@@ -173,22 +142,25 @@ export function SelfCheckCard({
 
   return (
     <View style={styles.cardContainer}>
-      <View
-        style={[
-          styles.card,
-          {
-            backgroundColor: cfg.cardBg,
-            borderColor: cfg.cardBorder,
-          },
-        ]}
-      >
-        {/* Subtle, quiet header tag */}
-        <View style={styles.badgeRow}>
-          <View style={[styles.badge, { backgroundColor: cfg.badgeBg }]}>
+      <View style={styles.card}>
+        {/* Header tinh gọn chuẩn editorial đồng bộ với LessonFigure */}
+        <View style={styles.headerRow}>
+          <View
+            style={[
+              styles.badge,
+              {
+                backgroundColor: cfg.badgeBg,
+                borderColor: cfg.badgeBorder,
+              },
+            ]}
+          >
             <ThemeIcon type={cfg.iconType} color={cfg.accent} />
             <Text style={[styles.badgeText, { color: cfg.accent }]}>
               {cfg.badgeLabel}
             </Text>
+          </View>
+          <View style={styles.bookmarkWrapper}>
+            <Icon name="bookmark" size={17} color="rgba(35, 27, 21, 0.35)" />
           </View>
         </View>
 
@@ -204,6 +176,7 @@ export function SelfCheckCard({
         ) : null}
 
         {!revealed ? (
+          /* Nút 3D tactile cơ học nhấn lún */
           <Pressable
             accessibilityRole="button"
             onPress={() => {
@@ -211,106 +184,97 @@ export function SelfCheckCard({
               playSound("reveal");
               setRevealed(true);
             }}
-            style={({ pressed }) => [
-              styles.revealBtn,
-              { borderColor: cfg.buttonBorder },
-              pressed && styles.revealBtnPressed,
-            ]}
+            style={styles.revealWrap}
           >
-            <Text style={[styles.revealBtnText, { color: cfg.buttonText }]}>
-              {cfg.buttonActionText}
-            </Text>
-            <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
-              <Path
-                d="M9 5l7 7-7 7"
-                stroke={cfg.accent}
-                strokeWidth={2.2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
+            {({ pressed }) => (
+              <>
+                <View style={styles.revealRim} />
+                <View style={[styles.revealFace, { top: pressed ? 3.5 : 0 }]}>
+                  <Text style={styles.revealBtnText}>
+                    {cfg.buttonActionText.toLocaleUpperCase("vi")}
+                  </Text>
+                  <Text style={styles.revealArrow}>↗</Text>
+                </View>
+              </>
+            )}
           </Pressable>
         ) : (
           <View style={styles.revealedContent}>
-            {/* Lối mòn nếu là dạng Đổi góc nhìn (Terracotta) */}
-            {cfg.name === "terracotta" && commonMistake ? (
-              <View
-                style={[
-                  styles.box,
-                  {
-                    backgroundColor: cfg.mistakeBg,
-                    borderColor: cfg.mistakeBorder,
-                  },
-                ]}
-              >
+            {/* Box Lời giải / Góc nhìn mở khóa - Đồng bộ viền trái 4px và bo tròn 16 như Diagram Cards */}
+            <View
+              style={[
+                styles.editorialBox,
+                { borderLeftColor: cfg.accent },
+              ]}
+            >
+              <View style={styles.boxHeaderRow}>
+                <View
+                  style={[
+                    styles.boxIconBadge,
+                    {
+                      backgroundColor: cfg.badgeBg,
+                      borderColor: cfg.accent,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.boxIconText, { color: cfg.accent }]}>
+                    ✓
+                  </Text>
+                </View>
                 <Text
                   style={[
                     styles.tagMono,
-                    { color: cfg.mistakeLabelColor },
+                    { color: cfg.accent },
                   ]}
                 >
-                  {cfg.mistakeLabel}
+                  {cfg.answerLabel}
                 </Text>
-                <Text style={styles.mistakeText}>{commonMistake}</Text>
               </View>
-            ) : null}
-
-            {/* Khối Lời giải / Góc nhìn mở khóa */}
-            <View
-              style={[
-                styles.box,
-                {
-                  backgroundColor: cfg.answerBg,
-                  borderColor: cfg.answerBorder,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.tagMono,
-                  { color: cfg.answerLabelColor },
-                ]}
-              >
-                {cfg.answerLabel}
-              </Text>
               <Text style={styles.answerText}>{selfCheck.answer}</Text>
             </View>
 
-            {/* Common Mistake cho các dạng khác (nếu có) */}
-            {cfg.name !== "terracotta" && commonMistake ? (
+            {/* Box Điểm dễ nhầm lẫn / Lối mòn (nếu có) */}
+            {commonMistake ? (
               <View
                 style={[
-                  styles.box,
-                  {
-                    backgroundColor: cfg.mistakeBg,
-                    borderColor: cfg.mistakeBorder,
-                  },
+                  styles.editorialBox,
+                  { borderLeftColor: "#F0735E" },
                 ]}
               >
-                <Text
-                  style={[
-                    styles.tagMono,
-                    { color: cfg.mistakeLabelColor },
-                  ]}
-                >
-                  {cfg.mistakeLabel}
-                </Text>
+                <View style={styles.boxHeaderRow}>
+                  <View
+                    style={[
+                      styles.boxIconBadge,
+                      {
+                        backgroundColor: "rgba(240, 115, 94, 0.12)",
+                        borderColor: "#F0735E",
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.boxIconText, { color: "#C05621" }]}>
+                      !
+                    </Text>
+                  </View>
+                  <Text
+                    style={[
+                      styles.tagMono,
+                      { color: "#C05621" },
+                    ]}
+                  >
+                    {cfg.mistakeLabel}
+                  </Text>
+                </View>
                 <Text style={styles.mistakeText}>{commonMistake}</Text>
               </View>
             ) : null}
 
-            {/* Nút thu gọn thanh nhã */}
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                triggerHaptic("light");
-                playSound("tap");
-                setRevealed(false);
-              }}
-              style={styles.collapseBtn}
-            >
-              <Text style={styles.collapseText}>Thu gọn ▲</Text>
-            </Pressable>
+            {/* Nút thu gọn 3D cơ học đồng bộ hệ thống */}
+            <View style={styles.collapseWrapper}>
+              <MonoButton
+                label="Thu gọn ▲"
+                onPress={() => setRevealed(false)}
+              />
+            </View>
           </View>
         )}
       </View>
@@ -320,113 +284,158 @@ export function SelfCheckCard({
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginVertical: 14,
+    marginVertical: 18,
   },
   card: {
-    borderRadius: 20,
-    borderWidth: 1.2,
-    padding: 16,
-    gap: 12,
+    backgroundColor: CARD_BG,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: CARD_BORDER,
+    padding: 20,
+    gap: 16,
   },
-  badgeRow: {
+  headerRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 24,
   },
   badge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 999,
+    borderWidth: 1,
   },
   badgeText: {
     fontFamily: monoFont,
-    fontSize: 10.5,
-    fontWeight: "700",
-    letterSpacing: 0.8,
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.2,
+  },
+  bookmarkWrapper: {
+    padding: 2,
   },
   questionText: {
-    fontSize: 15.5,
-    lineHeight: 22.5,
-    fontWeight: "600",
-    color: theme.ink,
+    fontSize: 16.5,
+    lineHeight: 24,
+    fontWeight: "700",
+    color: INK,
   },
   hintRow: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 6,
-    paddingHorizontal: 2,
+    gap: 8,
+    backgroundColor: "rgba(35, 27, 21, 0.04)",
+    borderRadius: 12,
+    padding: 12,
   },
   hintIcon: {
-    fontSize: 13,
+    fontSize: 13.5,
     marginTop: 1,
   },
   hintText: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: "#787268",
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: "#6D6459",
     flex: 1,
     fontStyle: "italic",
   },
-  revealBtn: {
+  // Nút 3D cơ học unrevealed
+  revealWrap: {
+    position: "relative",
+    height: 48,
+    width: "100%",
+    marginTop: 4,
+  },
+  revealRim: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 3.5,
+    height: 44,
+    backgroundColor: "#C5BBAE",
+    borderRadius: 14,
+  },
+  revealFace: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    height: 44,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     backgroundColor: "#FFFFFF",
+    borderRadius: 14,
     borderWidth: 1.5,
-    borderBottomWidth: 3.5,
-    borderRadius: 15,
     borderColor: "#DDD5C6",
-    borderBottomColor: "#C5BBAE",
-    paddingVertical: 11,
     paddingHorizontal: 16,
-    marginTop: 2,
-  },
-  revealBtnPressed: {
-    transform: [{ translateY: 2.5 }],
-    borderBottomWidth: 1.5,
   },
   revealBtnText: {
-    fontSize: 13.5,
+    fontFamily: monoFont,
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 1.2,
+    color: "#262320",
+  },
+  revealArrow: {
+    fontSize: 14,
     fontWeight: "700",
+    color: "#262320",
   },
   revealedContent: {
-    gap: 10,
+    gap: 12,
     marginTop: 2,
   },
-  box: {
-    borderRadius: 14,
+  // Khối hộp editorial đồng bộ với ComparisonCards trong LessonFigure
+  editorialBox: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: CARD_BORDER,
+    borderLeftWidth: 4,
+    padding: 16,
+    gap: 10,
+  },
+  boxHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  boxIconBadge: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     borderWidth: 1,
-    padding: 13,
-    gap: 5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  boxIconText: {
+    fontSize: 11,
+    fontWeight: "800",
   },
   tagMono: {
     fontFamily: monoFont,
-    fontSize: 10.5,
-    fontWeight: "700",
-    letterSpacing: 0.8,
+    fontSize: 11.5,
+    fontWeight: "800",
+    letterSpacing: 1.4,
   },
   answerText: {
-    fontSize: 14,
-    lineHeight: 21,
-    color: theme.ink,
+    fontSize: 14.5,
+    lineHeight: 22,
+    color: INK,
   },
   mistakeText: {
-    fontSize: 13.5,
-    lineHeight: 20,
-    color: "#4A352F",
+    fontSize: 14,
+    lineHeight: 21,
+    color: "#3D352E",
   },
-  collapseBtn: {
+  collapseWrapper: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 6,
-    marginTop: 2,
-  },
-  collapseText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#8C7E6C",
+    marginTop: 6,
   },
 });
